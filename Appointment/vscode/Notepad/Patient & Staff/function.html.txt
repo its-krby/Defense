@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7faf8" />
+    <meta name="description" content="A clean, easy-to-use clinic management portal." />
+    <title>Posture Perfect Chiropractic | Dashboard</title>
+    <script src="auth.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="design.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#" data-page="dashboard" aria-label="Posture Perfect Chiropractic home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" /></svg>
+          </span>
+          <span class="brand-name">Posture Perfect<span>.</span></span>
+        </a>
+
+        <div class="clinic-switcher">
+          <span class="clinic-avatar">P</span>
+          <span class="clinic-name"><strong>Posture Perfect Chiropractic</strong><small>Chiropractic clinic</small></span>
+          <svg class="switch-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m6 8 4 4 4-4" /></svg>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="main-nav">
+          <button class="nav-item is-active" data-page="dashboard" type="button"><span class="nav-icon" data-icon="grid"></span><span>Dashboard</span></button>
+          <button class="nav-item" data-page="records" type="button"><span class="nav-icon" data-icon="users"></span><span>Medical records</span><span class="nav-count">24</span></button>
+          <button class="nav-item" data-page="appointments" type="button"><span class="nav-icon" data-icon="calendar"></span><span>Appointments</span></button>
+          <button class="nav-item" data-page="documents" type="button"><span class="nav-icon" data-icon="file"></span><span>Documents</span></button>
+          <button class="nav-item" data-page="download-approvals" type="button"><span class="nav-icon" data-icon="check"></span><span>Download approvals</span><span class="nav-count" id="downloadApprovalCount" hidden></span></button>
+          <button class="nav-item" data-page="payments" type="button"><span class="nav-icon" data-icon="credit"></span><span>Payments</span><span class="nav-dot"></span></button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <a class="nav-item" href="patient/index.html"><span class="nav-icon" data-icon="users"></span><span>Patient portal</span></a>
+          <button class="nav-item" type="button" data-action="help"><span class="nav-icon" data-icon="help"></span><span>Help & support</span></button>
+          <button class="nav-item" type="button" data-action="settings"><span class="nav-icon" data-icon="settings"></span><span>Settings</span></button>
+          <div class="sidebar-profile">
+            <div class="avatar avatar-doctor">AM</div>
+            <div class="profile-copy"><strong>Dr. Aria Morgan</strong><small>Administrator</small></div>
+            <button class="signout-button" type="button" data-action="signout">Sign out</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div class="mobile-brand"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" /></svg></span><strong>Posture Perfect<span>.</span></strong></div>
+          <div class="breadcrumbs"><span>Posture Perfect Chiropractic</span><span class="crumb-slash">/</span><strong id="breadcrumbCurrent">Dashboard</strong></div>
+          <div class="topbar-tools">
+            <label class="search-box">
+              <span class="search-icon" data-icon="search"></span>
+              <input id="globalSearch" type="search" placeholder="Search anything..." autocomplete="off" aria-label="Search patients, appointments, and documents" />
+              <kbd>⌘ K</kbd>
+            </label>
+            <button class="icon-button notification-button" type="button" aria-label="Notifications" data-action="notifications">
+              <span data-icon="bell"></span><i></i>
+            </button>
+            <button class="icon-button topbar-signout" type="button" aria-label="Sign out" data-action="signout">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" /></svg>
+            </button>
+            <div class="avatar avatar-doctor top-avatar" aria-label="Dr. Aria Morgan">AM</div>
+          </div>
+        </header>
+
+        <main id="mainContent" class="content" tabindex="-1"></main>
+      </div>
+    </div>
+
+    <div id="modalRoot"></div>
+    <div id="toastRoot" class="toast-region" aria-live="polite"></div>
+    <script src="dashboard.js"></script>
+  </body>
+</html>

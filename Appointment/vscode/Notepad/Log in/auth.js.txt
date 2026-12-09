@@ -1,0 +1,74 @@
+(() => {
+  const sessionKey = 'posture-perfect-demo-session';
+  const isLoginPage = /\/login\.html$/i.test(window.location.pathname);
+  const isPatientPortal = /\/patient(?:\/|$)/i.test(window.location.pathname);
+  const requiredRole = isPatientPortal ? 'patient' : 'staff';
+  const accounts = {
+    staff: { email: 'admin@postureperfect.demo', password: 'StaffDemo123!' },
+    patient: { email: 'olivia.bennett@email.com', password: 'PatientDemo123!' }
+  };
+
+  function readSession() {
+    try {
+      const session = JSON.parse(sessionStorage.getItem(sessionKey));
+      return session && (session.role === 'staff' || session.role === 'patient') ? session : null;
+    } catch (error) {
+      console.error('Could not read the demo sign-in session.', error);
+      return null;
+    }
+  }
+
+  function pageForRole(role) {
+    return role === 'patient' ? 'patient/index.html' : 'function.html';
+  }
+
+  function loginUrl(role) {
+    const path = isPatientPortal ? '../login.html' : 'login.html';
+    const url = new URL(path, window.location.href);
+    url.searchParams.set('role', role);
+    return url;
+  }
+
+  function goToRole(role) {
+    window.location.replace(new URL(pageForRole(role), new URL('.', loginUrl(role))));
+  }
+
+  const session = readSession();
+  if (isLoginPage) {
+    if (session) goToRole(session.role);
+  } else if (!session || session.role !== requiredRole) {
+    document.documentElement.classList.add('auth-redirecting');
+    window.location.replace(loginUrl(requiredRole));
+  }
+
+  window.ClinicAuth = {
+    signIn(role, email, password) {
+      const account = accounts[role];
+      if (!account || account.email !== email.trim().toLowerCase() || account.password !== password) return false;
+      try {
+        sessionStorage.setItem(sessionKey, JSON.stringify({ role }));
+        return true;
+      } catch (error) {
+        console.error('Could not save the demo sign-in session.', error);
+        throw new Error('Your browser could not save the sign-in session. Enable session storage and try again.');
+      }
+    },
+    signOut() {
+      try {
+        sessionStorage.removeItem(sessionKey);
+      } catch (error) {
+        console.error('Could not clear the demo sign-in session.', error);
+      }
+      window.location.replace(loginUrl(requiredRole));
+    },
+    getSession: readSession
+  };
+
+  document.addEventListener('click', event => {
+    const target = event.target instanceof Element ? event.target.closest('[data-action="signout"]') : null;
+    if (!target) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    window.ClinicAuth.signOut();
+  });
+})();

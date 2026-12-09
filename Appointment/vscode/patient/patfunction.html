@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f8f6" />
+    <meta name="description" content="View your health information and manage your care with Posture Perfect Chiropractic." />
+    <title>Posture Perfect Chiropractic | Patient Portal</title>
+    <script src="../shared/auth.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="patdesign.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Patient navigation">
+        <a class="brand" href="#" data-page="dashboard" aria-label="Posture Perfect Chiropractic patient portal home">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" /></svg></span>
+          <span class="brand-name">Posture Perfect<span>.</span></span>
+        </a>
+        <div class="portal-label">PATIENT PORTAL</div>
+        <nav class="main-nav">
+          <button class="nav-item is-active" data-page="dashboard" type="button"><span class="nav-icon" data-icon="grid"></span><span>Dashboard</span></button>
+          <button class="nav-item" data-page="records" type="button"><span class="nav-icon" data-icon="records"></span><span>Medical records</span></button>
+          <button class="nav-item" data-page="appointments" type="button"><span class="nav-icon" data-icon="calendar"></span><span>Appointments</span></button>
+          <button class="nav-item" data-page="documents" type="button"><span class="nav-icon" data-icon="file"></span><span>Documents</span></button>
+          <button class="nav-item" data-page="payments" type="button"><span class="nav-icon" data-icon="credit"></span><span>Payments</span><span class="nav-count" id="balanceCount"></span></button>
+        </nav>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div class="mobile-brand"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" /></svg></span><strong>Posture Perfect<span>.</span></strong></div>
+          <div class="breadcrumbs"><span>Patient portal</span><span class="crumb-slash">/</span><strong id="breadcrumbCurrent">Dashboard</strong></div>
+          <div class="topbar-tools">
+            <div class="global-search-menu">
+              <label class="search-box"><span class="search-icon" data-icon="search"></span><input id="portalSearch" type="search" placeholder="Search your portal..." autocomplete="off" aria-label="Search your clinic data" aria-controls="patientGlobalSearchPanel" aria-expanded="false" /><kbd>⌘ K</kbd></label>
+              <section class="global-search-panel" id="patientGlobalSearchPanel" role="region" aria-label="Global search results" hidden></section>
+            </div>
+            <div class="notifications-menu" data-notifications-menu>
+              <button class="icon-button notification-trigger" type="button" data-action="toggle-patient-notifications" aria-label="Notifications" aria-expanded="false" aria-controls="patientNotifications">
+                <span data-icon="bell"></span><span class="notification-count" id="patientNotificationCount" hidden></span>
+              </button>
+              <section class="notification-panel" id="patientNotifications" aria-label="Notifications" hidden>
+                <div class="notification-panel-header"><strong>Notifications</strong><button class="notification-mark-all" type="button" data-action="mark-all-patient-notifications-read">Mark all read</button></div>
+                <div id="patientNotificationContent"></div>
+              </section>
+            </div>
+            <div class="account-menu" data-account-menu>
+              <button class="avatar top-avatar account-menu-trigger" type="button" data-action="toggle-account-menu" aria-label="Account menu" aria-expanded="false">OB</button>
+              <div class="account-menu-panel" role="group" aria-label="Account actions" hidden>
+                <div class="account-menu-identity">
+                  <span class="avatar">OB</span>
+                  <span class="account-menu-identity-copy"><strong data-session-name>Olivia Bennett</strong><small data-session-role>Patient</small></span>
+                </div>
+                <button class="account-menu-item" type="button" data-action="help">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1.1-1.9 1.4-1.9 3M12 17.5h.01" /></svg>
+                  <span>Help &amp; support</span>
+                </button>
+                <button class="account-menu-item account-menu-signout" type="button" data-action="signout">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" /></svg>
+                  <span>Sign out</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+        <main id="mainContent" class="content" tabindex="-1"></main>
+      </div>
+    </div>
+    <div id="modalRoot"></div>
+    <div id="toastRoot" class="toast-region" aria-live="polite"></div>
+    <dialog class="signout-dialog" id="signOutDialog" aria-labelledby="signOutTitle">
+      <div class="signout-dialog-content">
+        <h2 id="signOutTitle">Sign out?</h2>
+        <p>Are you sure you want to end your session?</p>
+        <div class="signout-dialog-actions">
+          <button class="button button-secondary" type="button" data-action="cancel-signout">Stay signed in</button>
+          <button class="button button-primary" type="button" data-action="confirm-signout">Sign out</button>
+        </div>
+      </div>
+    </dialog>
+    <script src="../shared/clinic-data.js"></script>
+    <script src="../shared/demo-clinic-data.js"></script>
+    <script src="js/patstate.js"></script>
+    <script src="js/patviews.js"></script>
+    <script src="js/patinteractions.js"></script>
+    <script src="js/patevents.js"></script>
+    <script src="js/patapp.js"></script>
+  </body>
+</html>

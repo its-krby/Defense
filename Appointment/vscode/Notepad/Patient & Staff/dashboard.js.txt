@@ -1,0 +1,816 @@
+const iconPaths = {
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
+  credit: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.5 1.5c-1.1 1.1-2.1 1.4-2.1 3M12 17.5h.01"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7-.2.1-1.3.8-.3 1.8h-2.8l-.3-1.8-1.5-.9-1.7.7-1.4-2.4 1.4-1.1v-1.8L6.3 12l1.4-2.4 1.7.7 1.5-.9.3-1.8H14l.3 1.8 1.5.9 1.7-.7 1.4 2.4-1.4 1.1z"/>',
+  search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  filter: '<path d="M4 7h16M7 12h10m-7 5h4"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  chevron: '<path d="m8 10 4 4 4-4"/>',
+  close: '<path d="m18 6-12 12M6 6l12 12"/>',
+  heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>',
+  trend: '<path d="m3 17 6-6 4 4 8-9M15 6h6v6"/>',
+  dots: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
+};
+
+const pageLabels = {
+  dashboard: 'Dashboard',
+  records: 'Medical records',
+  appointments: 'Appointments',
+  documents: 'Documents',
+  'download-approvals': 'Download approvals',
+  payments: 'Payments'
+};
+const downloadRequestsKey = 'posture-perfect-download-requests';
+
+const colors = ['green', 'blue', 'pink', 'gold', ''];
+const today = new Date();
+const dateISO = date => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+const dateOffset = offset => {
+  const result = new Date(today);
+  result.setDate(result.getDate() + offset);
+  return dateISO(result);
+};
+const todayString = dateISO(today);
+
+const seedPatients = [
+  { id: 'PT-1048', name: 'Olivia Bennett', initials: 'OB', email: 'olivia.bennett@email.com', phone: '(415) 555-0183', dob: '1989-04-16', gender: 'Female', condition: 'Annual wellness', lastVisit: dateOffset(-27), status: 'Active' },
+  { id: 'PT-1047', name: 'Ethan Carter', initials: 'EC', email: 'ethan.carter@email.com', phone: '(415) 555-0112', dob: '1976-11-02', gender: 'Male', condition: 'Blood pressure follow-up', lastVisit: dateOffset(-8), status: 'Active' },
+  { id: 'PT-1046', name: 'Mia Thompson', initials: 'MT', email: 'mia.thompson@email.com', phone: '(415) 555-0146', dob: '1995-06-28', gender: 'Female', condition: 'Seasonal allergies', lastVisit: dateOffset(-34), status: 'Active' },
+  { id: 'PT-1045', name: 'Noah Williams', initials: 'NW', email: 'noah.williams@email.com', phone: '(415) 555-0197', dob: '1982-02-11', gender: 'Male', condition: 'Follow-up consultation', lastVisit: dateOffset(-15), status: 'Active' },
+  { id: 'PT-1044', name: 'Sophia Martinez', initials: 'SM', email: 'sophia.martinez@email.com', phone: '(415) 555-0124', dob: '2001-09-05', gender: 'Female', condition: 'Routine checkup', lastVisit: dateOffset(-52), status: 'Active' },
+  { id: 'PT-1043', name: 'James Wilson', initials: 'JW', email: 'james.wilson@email.com', phone: '(415) 555-0168', dob: '1968-12-19', gender: 'Male', condition: 'Medication review', lastVisit: dateOffset(-20), status: 'Active' }
+];
+
+const patientsById = Object.fromEntries(seedPatients.map(patient => [patient.id, patient]));
+const seedAppointments = [
+  { id: 'AP-2081', date: todayString, time: '09:00', patientId: 'PT-1048', reason: 'Annual wellness visit', provider: 'Dr. Aria Morgan', status: 'Confirmed' },
+  { id: 'AP-2082', date: todayString, time: '10:30', patientId: 'PT-1047', reason: 'Blood pressure follow-up', provider: 'Dr. Aria Morgan', status: 'Checked in' },
+  { id: 'AP-2083', date: todayString, time: '11:15', patientId: 'PT-1046', reason: 'Allergy consultation', provider: 'Dr. James Lee', status: 'Confirmed' },
+  { id: 'AP-2084', date: todayString, time: '13:00', patientId: 'PT-1045', reason: 'Follow-up consultation', provider: 'Dr. Aria Morgan', status: 'Pending' },
+  { id: 'AP-2085', date: dateOffset(1), time: '09:30', patientId: 'PT-1044', reason: 'Routine checkup', provider: 'Dr. James Lee', status: 'Confirmed' },
+  { id: 'AP-2086', date: dateOffset(1), time: '14:00', patientId: 'PT-1043', reason: 'Medication review', provider: 'Dr. Aria Morgan', status: 'Confirmed' }
+];
+const seedDocuments = [
+  { id: 'DOC-3108', title: 'Annual wellness summary', category: 'Visit summary', patientId: 'PT-1048', date: dateOffset(-1), size: '248 KB', kind: 'PDF' },
+  { id: 'DOC-3107', title: 'Blood work results', category: 'Lab result', patientId: 'PT-1047', date: dateOffset(-2), size: '182 KB', kind: 'PDF' },
+  { id: 'DOC-3106', title: 'Prescription - Cetirizine', category: 'Prescription', patientId: 'PT-1046', date: dateOffset(-3), size: '96 KB', kind: 'PDF' },
+  { id: 'DOC-3105', title: 'Consultation notes', category: 'Clinical note', patientId: 'PT-1045', date: dateOffset(-4), size: '34 KB', kind: 'DOC' },
+  { id: 'DOC-3104', title: 'Insurance information', category: 'Insurance', patientId: 'PT-1044', date: dateOffset(-6), size: '420 KB', kind: 'PDF' }
+];
+const seedPayments = [
+  { id: 'INV-4381', patientId: 'PT-1048', amount: 180, issued: dateOffset(-2), due: dateOffset(12), status: 'Paid', service: 'Annual wellness visit' },
+  { id: 'INV-4380', patientId: 'PT-1047', amount: 95, issued: dateOffset(-4), due: dateOffset(10), status: 'Awaiting', service: 'Follow-up consultation' },
+  { id: 'INV-4379', patientId: 'PT-1046', amount: 125, issued: dateOffset(-7), due: dateOffset(7), status: 'Awaiting', service: 'Allergy consultation' },
+  { id: 'INV-4378', patientId: 'PT-1045', amount: 240, issued: dateOffset(-9), due: dateOffset(-1), status: 'Overdue', service: 'Consultation & lab work' },
+  { id: 'INV-4377', patientId: 'PT-1044', amount: 80, issued: dateOffset(-12), due: dateOffset(2), status: 'Paid', service: 'Routine checkup' }
+];
+
+function readSaved(key, fallback) {
+  try {
+    const saved = localStorage.getItem(`carewell-${key}`);
+    if (!saved) return fallback;
+    const value = JSON.parse(saved);
+    return Array.isArray(value) ? value : fallback;
+  } catch (error) {
+    console.error(`Could not load saved ${key} data.`, error);
+    return fallback;
+  }
+}
+
+function readDownloadRequests() {
+  try {
+    const saved = localStorage.getItem(downloadRequestsKey);
+    const requests = saved ? JSON.parse(saved) : [];
+    return Array.isArray(requests) ? requests : [];
+  } catch (error) {
+    console.error('Could not load patient document download requests.', error);
+    return [];
+  }
+}
+
+function saveDownloadRequests(requests) {
+  try {
+    localStorage.setItem(downloadRequestsKey, JSON.stringify(requests));
+    return true;
+  } catch (error) {
+    console.error('Could not save patient document download approval.', error);
+    showToast('The approval decision could not be saved. Please try again.');
+    return false;
+  }
+}
+
+const state = {
+  page: 'dashboard',
+  query: '',
+  appointmentFilter: 'Today',
+  documentFilter: 'All files',
+  paymentFilter: 'All invoices',
+  patients: readSaved('patients', seedPatients),
+  appointments: readSaved('appointments', seedAppointments),
+  documents: readSaved('documents', seedDocuments),
+  payments: readSaved('payments', seedPayments),
+  uploadedFiles: new Map(),
+  completedTasks: []
+};
+
+const content = document.getElementById('mainContent');
+const modalRoot = document.getElementById('modalRoot');
+const searchInput = document.getElementById('globalSearch');
+const patientMap = () => Object.fromEntries(state.patients.map(patient => [patient.id, patient]));
+
+function icon(name, className = '') {
+  return `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true">${iconPaths[name] || ''}</svg>`;
+}
+
+document.querySelectorAll('[data-icon]').forEach(element => {
+  element.innerHTML = icon(element.dataset.icon);
+});
+
+function escapeHTML(value = '') {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function saveData(key) {
+  try {
+    localStorage.setItem(`carewell-${key}`, JSON.stringify(state[key]));
+  } catch (error) {
+    console.error(`Could not save ${key} data.`, error);
+    showToast('Your browser could not save this change. It will be available for this session.');
+  }
+}
+
+function formatDate(value, options = { month: 'short', day: 'numeric' }) {
+  if (!value) return '—';
+  const date = new Date(`${value}T12:00:00`);
+  return new Intl.DateTimeFormat('en-US', options).format(date);
+}
+
+function formatTime(value) {
+  const [hours, minutes] = value.split(':').map(Number);
+  const suffix = hours >= 12 ? 'PM' : 'AM';
+  return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${suffix}`;
+}
+
+function initials(name) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+}
+
+function patientById(id) {
+  return patientMap()[id] || { id, name: 'Unknown patient', initials: '??', email: '—', phone: '—', condition: '—', status: 'Active' };
+}
+
+function personMarkup(patient, compact = false) {
+  const color = colors[Math.abs(patient.name.length + patient.name.charCodeAt(0)) % colors.length];
+  return `<div class="person-inline">
+    <span class="person-avatar ${color}">${escapeHTML(patient.initials || initials(patient.name))}</span>
+    <span class="person-copy"><strong>${escapeHTML(patient.name)}</strong>${compact ? '' : `<small>${escapeHTML(patient.id)}</small>`}</span>
+  </div>`;
+}
+
+function statusMarkup(status) {
+  const className = status.toLowerCase().replace(/\s+/g, '-');
+  return `<span class="status ${escapeHTML(className)}">${escapeHTML(status)}</span>`;
+}
+
+function matchesQuery(...values) {
+  if (!state.query.trim()) return true;
+  const term = state.query.toLocaleLowerCase();
+  return values.some(value => String(value ?? '').toLocaleLowerCase().includes(term));
+}
+
+function saveState(key) {
+  saveData(key);
+}
+
+function renderPage() {
+  document.title = `Posture Perfect Chiropractic | ${pageLabels[state.page]}`;
+  document.getElementById('breadcrumbCurrent').textContent = pageLabels[state.page];
+  document.querySelector('.nav-count').textContent = state.patients.length;
+  document.querySelectorAll('[data-page]').forEach(button => {
+    button.classList.toggle('is-active', button.dataset.page === state.page && button.classList.contains('nav-item'));
+  });
+
+  if (state.page === 'dashboard') renderDashboard();
+  if (state.page === 'records') renderRecords();
+  if (state.page === 'appointments') renderAppointments();
+  if (state.page === 'documents') renderDocuments();
+  if (state.page === 'download-approvals') renderDownloadApprovals();
+  if (state.page === 'payments') renderPayments();
+  const pendingDownloadRequests = readDownloadRequests().filter(request => request.status === 'Pending').length;
+  const approvalCount = document.getElementById('downloadApprovalCount');
+  approvalCount.textContent = pendingDownloadRequests ? String(pendingDownloadRequests) : '';
+  approvalCount.hidden = pendingDownloadRequests === 0;
+}
+
+function heading(title, subtitle, actions = '') {
+  return `<div class="page-heading">
+    <div><p class="eyebrow">${escapeHTML(pageLabels[state.page])}</p><h1>${title}</h1><p class="page-subtitle">${subtitle}</p></div>
+    ${actions ? `<div class="heading-actions">${actions}</div>` : ''}
+  </div>`;
+}
+
+function statsCard(label, value, detail, symbol, change = '', warn = false) {
+  return `<article class="stat-card">
+    <div class="stat-top"><span>${label}</span><span class="stat-icon">${icon(symbol)}</span></div>
+    <div class="stat-value">${value}</div>
+    <div class="stat-foot">${change ? `<span class="stat-change${warn ? ' warn' : ''}">${change}</span>` : ''}<span>${detail}</span></div>
+  </article>`;
+}
+
+function renderDashboard() {
+  const todayAppointments = state.appointments
+    .filter(item => item.date === todayString && item.status !== 'Cancelled')
+    .sort((a, b) => a.time.localeCompare(b.time));
+  const shownAppointments = todayAppointments.filter(item => {
+    const patient = patientById(item.patientId);
+    return matchesQuery(patient.name, item.reason, item.provider, item.time);
+  }).slice(0, 4);
+  const pendingPayments = state.payments.filter(item => item.status !== 'Paid');
+  const searchMatches = state.query.trim() ? getGlobalMatches().slice(0, 5) : [];
+  const hour = today.getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const dateLabel = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(today);
+
+  content.innerHTML = `${state.query.trim() ? globalSearchPanel(searchMatches) : ''}
+    <section class="welcome-banner">
+      <div class="welcome-copy"><p class="eyebrow"> ${escapeHTML(dateLabel)} </p><h1>${greeting}, Dr. Aria <span aria-hidden="true">✦</span></h1><p>Here's what's happening at your clinic today.</p></div>
+      <div class="welcome-actions"><span class="date-pill">${icon('calendar')}${escapeHTML(dateLabel)}</span><button class="button button-primary" type="button" data-action="new-appointment">${icon('plus')} New appointment</button></div>
+    </section>
+
+    <section class="stats-grid" aria-label="Clinic overview">
+      ${statsCard("Today's appointments", todayAppointments.length, `of ${todayAppointments.length} scheduled today`, 'calendar')}
+      ${statsCard('Active patients', state.patients.length.toLocaleString(), 'In your patient directory', 'users', '+8.2%', false)}
+      ${statsCard('Pending invoices', pendingPayments.length, 'Need your attention', 'credit', pendingPayments.filter(item => item.status === 'Overdue').length ? `${pendingPayments.filter(item => item.status === 'Overdue').length} overdue` : '', true)}
+      ${statsCard('Documents', state.documents.length.toLocaleString(), 'Across patient records', 'file')}
+    </section>
+
+    <div class="dashboard-columns">
+      <section class="panel">
+        <div class="panel-header"><div><h2 class="panel-title">Today's appointments</h2><p class="panel-description">${todayAppointments.length} appointments on your schedule</p></div><button class="text-link" type="button" data-page="appointments">View schedule ${icon('arrow')}</button></div>
+        <div class="appointments-list">${shownAppointments.length ? shownAppointments.map(appointment => {
+          const patient = patientById(appointment.patientId);
+          return `<div class="appointment-row">
+            <span class="appointment-time">${formatTime(appointment.time)}</span>
+            ${personMarkup(patient, true)}
+            <span class="row-reason">${escapeHTML(appointment.reason)}</span>
+            ${statusMarkup(appointment.status)}
+          </div>`;
+        }).join('') : emptyInline(state.query ? 'No appointments match your search.' : 'No appointments scheduled for today.')}</div>
+        <div class="schedule-footer"><button class="text-link" type="button" data-page="appointments">Open full schedule ${icon('arrow')}</button></div>
+      </section>
+      <div class="side-stack">
+        <section class="panel">
+          <div class="panel-header"><div><h2 class="panel-title">Recent activity</h2><p class="panel-description">Latest updates from your clinic</p></div><button class="text-link" type="button" data-action="activity">See all</button></div>
+          <div class="activity-list">
+            <div class="activity-item"><span class="activity-icon">${icon('check')}</span><span class="activity-copy"><strong>Payment received from Olivia Bennett</strong><small>Invoice INV-4381 · 2 hours ago</small></span></div>
+            <div class="activity-item"><span class="activity-icon">${icon('file')}</span><span class="activity-copy"><strong>New lab results added to Ethan Carter's record</strong><small>Blood work results · Yesterday</small></span></div>
+            <div class="activity-item"><span class="activity-icon">${icon('calendar')}</span><span class="activity-copy"><strong>Appointment confirmed with Mia Thompson</strong><small>Today, 11:15 AM · Yesterday</small></span></div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-header"><div><h2 class="panel-title">Your tasks</h2><p class="panel-description">A few things to take care of</p></div><span class="status pending tasks-open-count">${3 - state.completedTasks.length} open</span></div>
+          <div class="tasks-list">
+            ${[['Review lab results for Ethan Carter', 'Today'], ['Sign 2 pending prescriptions', 'Today'], ['Approve insurance claim', 'Oct 16']].map((task, index) =>
+              `<label class="task-item"><input class="task-check" type="checkbox" data-task="${index}" ${state.completedTasks.includes(index) ? 'checked' : ''}><span>${task[0]}</span><small>${task[1]}</small></label>`
+            ).join('')}
+          </div>
+        </section>
+      </div>
+    </div>`;
+}
+
+function renderDownloadApprovals() {
+  const requests = readDownloadRequests().sort((a, b) => b.requestedAt.localeCompare(a.requestedAt));
+  const pendingCount = requests.filter(request => request.status === 'Pending').length;
+  content.innerHTML = `${heading('Patient download approvals', 'Review and approve patient requests before documents can be downloaded.')}
+    <section class="panel">
+      <div class="panel-header"><div><h2 class="panel-title">Download requests</h2><p class="panel-description">${pendingCount} awaiting review · ${requests.length} total requests</p></div></div>
+      ${requests.length ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Patient</th><th>Document</th><th>Requested</th><th>Status</th><th>Decision</th></tr></thead><tbody>
+        ${requests.map(request => `<tr><td><strong>${escapeHTML(request.patientName)}</strong><br><span class="table-muted">${escapeHTML(request.patientId)}</span></td><td><strong>${escapeHTML(request.documentTitle)}</strong><br><span class="table-muted">${escapeHTML(request.category)}</span></td><td>${formatDate(request.requestedAt.slice(0, 10), { month: 'short', day: 'numeric', year: 'numeric' })}</td><td>${statusMarkup(request.status)}</td><td>${request.status === 'Pending' ? `<div class="table-actions"><button class="button button-primary button-small" type="button" data-action="decide-download" data-id="${escapeHTML(request.id)}" data-decision="Approved">${icon('check')} Approve</button><button class="button button-secondary button-small" type="button" data-action="decide-download" data-id="${escapeHTML(request.id)}" data-decision="Denied">Deny</button></div>` : `<span class="table-muted">${request.reviewedAt ? `Reviewed ${formatDate(request.reviewedAt.slice(0, 10), { month: 'short', day: 'numeric' })}` : '—'}</span>`}</td></tr>`).join('')}
+      </tbody></table></div>` : '<div class="empty-state">There are no patient download requests yet.</div>'}
+    </section>
+    <p class="page-subtitle" style="margin-top:12px">Demo note: approval status is shared between these browser pages using local storage. A production clinic system needs server-side authentication, authorization, and audit logging.</p>`;
+}
+
+function emptyInline(message) {
+  return `<div class="empty-state"><p>${escapeHTML(message)}</p></div>`;
+}
+
+function pageToolbar(tabs, active, actionHTML = '') {
+  return `<div class="toolbar"><div class="toolbar-left"><div class="filter-tabs" role="tablist">${tabs.map(tab =>
+    `<button class="filter-tab${active === tab ? ' is-active' : ''}" type="button" role="tab" aria-selected="${active === tab}" data-filter="${escapeHTML(tab)}">${escapeHTML(tab)}</button>`
+  ).join('')}</div></div><div class="toolbar-right">${actionHTML}</div></div>`;
+}
+
+function renderRecords() {
+  const filtered = state.patients.filter(patient => matchesQuery(patient.name, patient.id, patient.email, patient.phone, patient.condition));
+  const actions = `<button class="button button-secondary" type="button" data-action="export-patients">${icon('download')} Export</button><button class="button button-primary" type="button" data-action="add-patient">${icon('plus')} Add patient</button>`;
+  content.innerHTML = `${heading('Medical records', 'View and manage your patient directory.', actions)}
+    <section class="metric-strip">
+      <article class="metric-card"><div class="metric-label">Total patients</div><div class="metric-value">${state.patients.length}<span class="metric-note positive">All records</span></div></article>
+      <article class="metric-card"><div class="metric-label">New this month</div><div class="metric-value">12<span class="metric-note positive">↑ 18%</span></div></article>
+      <article class="metric-card"><div class="metric-label">Recently seen</div><div class="metric-value">${state.patients.filter(patient => patient.lastVisit >= dateOffset(-30)).length}<span class="metric-note">In the last 30 days</span></div></article>
+    </section>
+    <div class="toolbar"><div class="toolbar-left"><span class="page-subtitle">All patients <strong>${filtered.length}</strong></span></div><div class="toolbar-right"><select class="field-select" aria-label="Filter patients" data-select-filter="records"><option value="all">All patients</option><option value="recent">Recently seen</option></select><button class="button button-secondary" type="button" data-action="filter-info">${icon('filter')} Filters</button></div></div>
+    <section class="panel data-panel"><div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Patient</th><th>Patient ID</th><th>Contact</th><th>Last visit</th><th>Health focus</th><th>Status</th><th></th></tr></thead>
+      <tbody>${filtered.map(patient => `<tr>
+        <td>${personMarkup(patient)}</td><td class="table-muted">${escapeHTML(patient.id)}</td><td>${escapeHTML(patient.phone)}</td>
+        <td>${formatDate(patient.lastVisit)}</td><td>${escapeHTML(patient.condition)}</td><td><span class="status">${escapeHTML(patient.status)}</span></td>
+        <td><div class="table-actions"><button class="table-action" type="button" data-action="patient-detail" data-id="${escapeHTML(patient.id)}">View record</button></div></td>
+      </tr>`).join('') || `<tr><td colspan="7">${emptyInline('No patient records match your search.')}</td></tr>`}</tbody>
+    </table></div><div class="pagination"><span>Showing ${filtered.length} patient${filtered.length === 1 ? '' : 's'}</span><div class="pagination-controls"><button class="page-number is-active" type="button" aria-label="Page 1">1</button><button class="page-number" type="button" data-action="next-page" aria-label="Next page">›</button></div></div></section>`;
+}
+
+function appointmentList() {
+  let appointments = [...state.appointments];
+  if (state.appointmentFilter === 'Today') appointments = appointments.filter(item => item.date === todayString);
+  if (state.appointmentFilter === 'Upcoming') appointments = appointments.filter(item => item.date >= todayString && item.status !== 'Cancelled');
+  if (state.appointmentFilter === 'Past') appointments = appointments.filter(item => item.date < todayString || item.status === 'Completed');
+  return appointments
+    .filter(item => {
+      const patient = patientById(item.patientId);
+      return matchesQuery(patient.name, patient.id, item.reason, item.provider, item.date, item.status);
+    })
+    .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+}
+
+function renderAppointments() {
+  const appointments = appointmentList();
+  const actions = `<button class="button button-secondary" type="button" data-action="export-appointments">${icon('download')} Export</button><button class="button button-primary" type="button" data-action="new-appointment">${icon('plus')} New appointment</button>`;
+  content.innerHTML = `${heading('Appointments', 'Keep track of your clinic schedule and upcoming visits.', actions)}
+    ${pageToolbar(['Today', 'Upcoming', 'Past'], state.appointmentFilter, `<button class="button button-secondary" type="button" data-action="calendar-view">${icon('calendar')} Calendar view</button>`)}
+    <section class="panel data-panel"><div class="panel-header"><div><h2 class="panel-title">${escapeHTML(state.appointmentFilter)} appointments</h2><p class="panel-description">${appointments.length} appointments ${state.appointmentFilter === 'Today' ? 'scheduled for today' : state.appointmentFilter === 'Past' ? 'in your history' : 'on your schedule'}</p></div><select class="field-select" aria-label="Filter by provider" data-select-filter="provider"><option value="all">All providers</option><option value="Dr. Aria Morgan">Dr. Aria Morgan</option><option value="Dr. James Lee">Dr. James Lee</option></select></div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Date & time</th><th>Patient</th><th>Visit reason</th><th>Provider</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    ${appointments.map(appointment => {
+      const patient = patientById(appointment.patientId);
+      return `<tr><td><strong>${formatDate(appointment.date, { month: 'short', day: 'numeric', year: 'numeric' })}</strong><br><span class="table-muted">${formatTime(appointment.time)}</span></td><td>${personMarkup(patient)}</td><td>${escapeHTML(appointment.reason)}</td><td>${escapeHTML(appointment.provider)}</td><td>${statusMarkup(appointment.status)}</td><td><button class="table-action" type="button" data-action="appointment-status" data-id="${escapeHTML(appointment.id)}">${appointment.status === 'Checked in' ? 'Complete' : appointment.status === 'Confirmed' ? 'Check in' : 'Update'}</button></td></tr>`;
+    }).join('') || `<tr><td colspan="6">${emptyInline(state.query ? 'No appointments match your search.' : 'There are no appointments in this view.')}</td></tr>`}
+    </tbody></table></div><div class="pagination"><span>Showing ${appointments.length} appointment${appointments.length === 1 ? '' : 's'}</span><div class="pagination-controls"><button class="page-number is-active" type="button">1</button><button class="page-number" type="button" data-action="next-page" aria-label="Next page">›</button></div></div></section>`;
+}
+
+function renderDocuments() {
+  const docs = state.documents.filter(document => {
+    const patient = patientById(document.patientId);
+    return (state.documentFilter === 'All files' || document.category === state.documentFilter) &&
+      matchesQuery(document.title, document.category, patient.name, patient.id, document.kind);
+  });
+  const actions = `<button class="button button-secondary" type="button" data-action="export-documents">${icon('download')} Export</button><button class="button button-primary" type="button" data-action="add-document">${icon('upload')} Upload document</button>`;
+  content.innerHTML = `${heading('Documents', 'A secure home for your clinic’s files and patient paperwork.', actions)}
+    ${pageToolbar(['All files', 'Visit summary', 'Lab result', 'Prescription', 'Clinical note', 'Insurance'], state.documentFilter, `<button class="button button-secondary" type="button" data-action="add-document">${icon('plus')} Add document</button>`)}
+    <section class="panel data-panel"><div class="panel-header"><div><h2 class="panel-title">All documents</h2><p class="panel-description">${docs.length} files in your document library</p></div><select class="field-select" aria-label="Sort documents" data-select-filter="document-sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Document</th><th>Patient</th><th>Category</th><th>Date added</th><th>File size</th><th></th></tr></thead><tbody>
+    ${docs.map(document => {
+      const patient = patientById(document.patientId);
+      return `<tr><td><div class="document-name"><span class="file-icon ${document.kind === 'PDF' ? 'pdf' : ''}">${icon('file')}</span><span class="person-copy"><strong>${escapeHTML(document.title)}</strong><small>${escapeHTML(document.kind)} file</small></span></div></td><td>${personMarkup(patient, true)}</td><td>${escapeHTML(document.category)}</td><td>${formatDate(document.date, { month: 'short', day: 'numeric', year: 'numeric' })}</td><td class="table-muted">${escapeHTML(document.size)}</td><td><div class="table-actions"><button class="table-action" type="button" data-action="download-document" data-id="${escapeHTML(document.id)}">${icon('download')} Download</button></div></td></tr>`;
+    }).join('') || `<tr><td colspan="6">${emptyInline(state.query ? 'No documents match your search.' : 'No documents in this category yet.')}</td></tr>`}
+    </tbody></table></div><div class="pagination"><span>Showing ${docs.length} file${docs.length === 1 ? '' : 's'}</span><div class="pagination-controls"><button class="page-number is-active" type="button">1</button><button class="page-number" type="button" data-action="next-page" aria-label="Next page">›</button></div></div></section>`;
+}
+
+function renderPayments() {
+  const invoices = state.payments.filter(invoice =>
+    (state.paymentFilter === 'All invoices' || invoice.status === state.paymentFilter) &&
+    matchesQuery(invoice.id, invoice.service, patientById(invoice.patientId).name, invoice.status)
+  ).sort((a, b) => b.issued.localeCompare(a.issued));
+  const pendingTotal = state.payments.filter(invoice => invoice.status !== 'Paid').reduce((sum, invoice) => sum + invoice.amount, 0);
+  const paidTotal = state.payments.filter(invoice => invoice.status === 'Paid').reduce((sum, invoice) => sum + invoice.amount, 0);
+  const actions = `<button class="button button-secondary" type="button" data-action="export-payments">${icon('download')} Export report</button><button class="button button-primary" type="button" data-action="create-invoice">${icon('plus')} Create invoice</button>`;
+  content.innerHTML = `${heading('Payments', 'Manage invoices, track balances, and keep billing up to date.', actions)}
+    <section class="payment-overview">
+      <article class="balance-card"><div><div class="metric-label">Outstanding balance</div><div class="metric-value">$${pendingTotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div><div class="metric-note">${state.payments.filter(invoice => invoice.status !== 'Paid').length} invoices need attention</div></div><button class="button" type="button" data-action="export-payments">${icon('download')} Download report</button></article>
+      <article class="payment-mini"><div class="mini-line"><span>Collected this month</span><strong>$${paidTotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong></div><div class="mini-line"><span>Awaiting payment</span><strong>${state.payments.filter(item => item.status === 'Awaiting').length}</strong></div><div class="mini-line"><span>Overdue</span><strong>${state.payments.filter(item => item.status === 'Overdue').length}</strong></div></article>
+    </section>
+    <section class="metric-strip">
+      <article class="metric-card"><div class="metric-label">Total invoices</div><div class="metric-value">${state.payments.length}<span class="metric-note">This month</span></div></article>
+      <article class="metric-card"><div class="metric-label">Paid invoices</div><div class="metric-value">${state.payments.filter(item => item.status === 'Paid').length}<span class="metric-note positive">Successfully collected</span></div></article>
+      <article class="metric-card"><div class="metric-label">Average invoice</div><div class="metric-value">$${Math.round(state.payments.reduce((sum, invoice) => sum + invoice.amount, 0) / Math.max(state.payments.length, 1))}<span class="metric-note">Per visit</span></div></article>
+    </section>
+    ${pageToolbar(['All invoices', 'Awaiting', 'Paid', 'Overdue'], state.paymentFilter, `<button class="button button-secondary" type="button" data-action="payment-settings">${icon('settings')} Billing settings</button>`)}
+    <section class="panel data-panel"><div class="panel-header"><div><h2 class="panel-title">Recent invoices</h2><p class="panel-description">${invoices.length} invoice${invoices.length === 1 ? '' : 's'} in this view</p></div><select class="field-select" aria-label="Filter invoices" data-select-filter="payment-period"><option value="month">This month</option><option value="all">All time</option></select></div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>Invoice</th><th>Patient</th><th>Service</th><th>Issued</th><th>Due date</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>
+    ${invoices.map(invoice => `<tr><td><strong>${escapeHTML(invoice.id)}</strong></td><td>${personMarkup(patientById(invoice.patientId), true)}</td><td>${escapeHTML(invoice.service)}</td><td>${formatDate(invoice.issued)}</td><td>${formatDate(invoice.due)}</td><td><strong>$${invoice.amount.toFixed(2)}</strong></td><td>${statusMarkup(invoice.status)}</td><td><div class="table-actions">${invoice.status !== 'Paid' ? `<button class="table-action" type="button" data-action="mark-paid" data-id="${escapeHTML(invoice.id)}">Mark paid</button>` : `<button class="table-action icon-only" type="button" data-action="download-invoice" data-id="${escapeHTML(invoice.id)}" aria-label="Download invoice">${icon('download')}</button>`}</div></td></tr>`).join('') || `<tr><td colspan="8">${emptyInline(state.query ? 'No invoices match your search.' : 'No invoices in this view.')}</td></tr>`}
+    </tbody></table></div><div class="pagination"><span>Showing ${invoices.length} invoice${invoices.length === 1 ? '' : 's'}</span><div class="pagination-controls"><button class="page-number is-active" type="button">1</button><button class="page-number" type="button" data-action="next-page" aria-label="Next page">›</button></div></div></section>`;
+}
+
+function getGlobalMatches() {
+  const term = state.query.toLocaleLowerCase();
+  if (!term) return [];
+  const matches = [];
+  state.patients.forEach(patient => {
+    if (`${patient.name} ${patient.id} ${patient.email} ${patient.phone}`.toLocaleLowerCase().includes(term)) {
+      matches.push({ title: patient.name, subtitle: `Patient record · ${patient.id}`, page: 'records', id: patient.id, type: 'patient' });
+    }
+  });
+  state.appointments.forEach(appointment => {
+    const patient = patientById(appointment.patientId);
+    if (`${patient.name} ${appointment.reason} ${appointment.provider}`.toLocaleLowerCase().includes(term)) {
+      matches.push({ title: `${patient.name} · ${formatTime(appointment.time)}`, subtitle: `Appointment · ${appointment.reason}`, page: 'appointments', id: appointment.id, type: 'appointment' });
+    }
+  });
+  state.documents.forEach(document => {
+    if (`${document.title} ${document.category} ${patientById(document.patientId).name}`.toLocaleLowerCase().includes(term)) {
+      matches.push({ title: document.title, subtitle: `Document · ${document.category}`, page: 'documents', id: document.id, type: 'document' });
+    }
+  });
+  return matches;
+}
+
+function globalSearchPanel(matches) {
+  return `<section class="panel" style="margin-bottom:16px"><div class="panel-header"><div><h2 class="panel-title">Search results</h2><p class="panel-description">${matches.length} matching result${matches.length === 1 ? '' : 's'} across your clinic</p></div></div>
+    ${matches.length ? matches.map(result => `<button class="global-result" type="button" data-action="open-search-result" data-page="${result.page}" data-id="${escapeHTML(result.id)}" data-type="${result.type}"><span class="activity-icon">${icon(result.type === 'patient' ? 'users' : result.type === 'appointment' ? 'calendar' : 'file')}</span><span class="global-result-copy"><strong>${escapeHTML(result.title)}</strong><small>${escapeHTML(result.subtitle)}</small></span></button>`).join('') : emptyInline('No patients, appointments, or documents matched.')}</section>`;
+}
+
+function patientOptions(selected = '') {
+  return state.patients.map(patient => `<option value="${escapeHTML(patient.id)}" ${selected === patient.id ? 'selected' : ''}>${escapeHTML(patient.name)} · ${escapeHTML(patient.id)}</option>`).join('');
+}
+
+function openModal(title, subtitle, body, size = '') {
+  modalRoot.innerHTML = `<div class="modal-backdrop" data-action="backdrop-close"><section class="modal ${size}" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header class="modal-header"><div><h2 id="modalTitle">${title}</h2><p>${subtitle}</p></div><button class="modal-close" type="button" data-action="close-modal" aria-label="Close">${icon('close')}</button></header>
+    ${body}</section></div>`;
+  const firstField = modalRoot.querySelector('input:not([type="hidden"]), select, textarea');
+  if (firstField) firstField.focus();
+}
+
+function closeModal() {
+  modalRoot.innerHTML = '';
+}
+
+function openAppointmentModal() {
+  openModal('New appointment', 'Add a visit to your clinic schedule.', `<form class="modal-form" data-form="appointment">
+    <div class="form-grid">
+      <div class="form-field full"><label for="appointmentPatient">Patient</label><select id="appointmentPatient" name="patientId" required><option value="">Select a patient</option>${patientOptions()}</select></div>
+      <div class="form-field"><label for="appointmentDate">Date</label><input id="appointmentDate" name="date" type="date" value="${todayString}" required></div>
+      <div class="form-field"><label for="appointmentTime">Time</label><input id="appointmentTime" name="time" type="time" value="09:00" required></div>
+      <div class="form-field full"><label for="appointmentReason">Visit reason</label><input id="appointmentReason" name="reason" placeholder="e.g. Annual wellness visit" required></div>
+      <div class="form-field full"><label for="appointmentProvider">Provider</label><select id="appointmentProvider" name="provider"><option>Dr. Aria Morgan</option><option>Dr. James Lee</option></select></div>
+    </div>
+    <div class="modal-actions"><button class="button button-secondary" type="button" data-action="close-modal">Cancel</button><button class="button button-primary" type="submit">Add appointment</button></div>
+  </form>`);
+}
+
+function openPatientModal() {
+  openModal('Add a patient', 'Create a new patient profile in your clinic directory.', `<form class="modal-form" data-form="patient">
+    <div class="form-grid">
+      <div class="form-field"><label for="patientName">Full name</label><input id="patientName" name="name" placeholder="e.g. Alex Johnson" required></div>
+      <div class="form-field"><label for="patientDob">Date of birth</label><input id="patientDob" name="dob" type="date" required></div>
+      <div class="form-field"><label for="patientEmail">Email address</label><input id="patientEmail" name="email" type="email" placeholder="name@email.com" required></div>
+      <div class="form-field"><label for="patientPhone">Phone number</label><input id="patientPhone" name="phone" type="tel" placeholder="(415) 555-0100" required></div>
+      <div class="form-field"><label for="patientGender">Gender</label><select id="patientGender" name="gender"><option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option></select></div>
+      <div class="form-field"><label for="patientCondition">Health focus</label><input id="patientCondition" name="condition" placeholder="e.g. Annual wellness"></div>
+    </div>
+    <div class="modal-actions"><button class="button button-secondary" type="button" data-action="close-modal">Cancel</button><button class="button button-primary" type="submit">Create patient</button></div>
+  </form>`);
+}
+
+function openDocumentModal() {
+  openModal('Add a document', 'Attach a file to a patient’s medical record.', `<form class="modal-form" data-form="document">
+    <div class="form-grid">
+      <div class="form-field full"><label for="documentTitle">Document name</label><input id="documentTitle" name="title" placeholder="e.g. Visit summary" required></div>
+      <div class="form-field full"><label for="documentPatient">Patient</label><select id="documentPatient" name="patientId" required><option value="">Select a patient</option>${patientOptions()}</select></div>
+      <div class="form-field"><label for="documentCategory">Category</label><select id="documentCategory" name="category"><option>Visit summary</option><option>Lab result</option><option>Prescription</option><option>Clinical note</option><option>Insurance</option></select></div>
+      <div class="form-field"><label for="documentFile">Choose file</label><input id="documentFile" name="file" type="file" accept=".pdf,.doc,.docx,.txt,.png,.jpg"></div>
+      <span class="form-hint form-field full">This demo stores document details in this browser only.</span>
+    </div>
+    <div class="modal-actions"><button class="button button-secondary" type="button" data-action="close-modal">Cancel</button><button class="button button-primary" type="submit">${icon('upload')} Add document</button></div>
+  </form>`);
+}
+
+function openInvoiceModal() {
+  openModal('Create an invoice', 'Add a charge to a patient’s account.', `<form class="modal-form" data-form="invoice">
+    <div class="form-grid">
+      <div class="form-field full"><label for="invoicePatient">Patient</label><select id="invoicePatient" name="patientId" required><option value="">Select a patient</option>${patientOptions()}</select></div>
+      <div class="form-field full"><label for="invoiceService">Service</label><input id="invoiceService" name="service" placeholder="e.g. Consultation" required></div>
+      <div class="form-field"><label for="invoiceAmount">Amount (USD)</label><input id="invoiceAmount" name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
+      <div class="form-field"><label for="invoiceDue">Due date</label><input id="invoiceDue" name="due" type="date" value="${dateOffset(14)}" required></div>
+    </div>
+    <div class="modal-actions"><button class="button button-secondary" type="button" data-action="close-modal">Cancel</button><button class="button button-primary" type="submit">Create invoice</button></div>
+  </form>`);
+}
+
+function openPatientDetail(id) {
+  const patient = patientById(id);
+  const appointments = state.appointments.filter(item => item.patientId === id).sort((a, b) => b.date.localeCompare(a.date));
+  const documents = state.documents.filter(item => item.patientId === id);
+  openModal(escapeHTML(patient.name), `Patient ID · ${escapeHTML(patient.id)}`, `<div class="detail-grid">
+    <div class="detail-item"><span>Email address</span><strong>${escapeHTML(patient.email)}</strong></div>
+    <div class="detail-item"><span>Phone number</span><strong>${escapeHTML(patient.phone)}</strong></div>
+    <div class="detail-item"><span>Date of birth</span><strong>${patient.dob ? formatDate(patient.dob, { month: 'long', day: 'numeric', year: 'numeric' }) : '—'}</strong></div>
+    <div class="detail-item"><span>Gender</span><strong>${escapeHTML(patient.gender || '—')}</strong></div>
+    <div class="detail-item"><span>Last visit</span><strong>${formatDate(patient.lastVisit, { month: 'short', day: 'numeric', year: 'numeric' })}</strong></div>
+    <div class="detail-item"><span>Health focus</span><strong>${escapeHTML(patient.condition)}</strong></div>
+  </div>
+  <section class="detail-section"><h3>Recent visits</h3>${appointments.length ? appointments.slice(0, 3).map(item => `<div class="activity-item"><span class="activity-icon">${icon('calendar')}</span><span class="activity-copy"><strong>${escapeHTML(item.reason)}</strong><small>${formatDate(item.date, { month: 'short', day: 'numeric', year: 'numeric' })} · ${formatTime(item.time)}</small></span>${statusMarkup(item.status)}</div>`).join('') : '<div class="detail-note">No visits are currently on file.</div>'}</section>
+  <section class="detail-section"><h3>Documents <span class="table-muted">(${documents.length})</span></h3>${documents.length ? documents.map(item => `<div class="activity-item"><span class="activity-icon">${icon('file')}</span><span class="activity-copy"><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.category)} · ${formatDate(item.date)}</small></span></div>`).join('') : '<div class="detail-note">No documents are currently on file.</div>'}</section>
+  <div class="modal-actions" style="padding:0 22px 20px"><button class="button button-secondary" type="button" data-action="close-modal">Close</button><button class="button button-primary" type="button" data-action="new-appointment-for-patient" data-id="${escapeHTML(patient.id)}">${icon('plus')} Book appointment</button></div>`);
+}
+
+function showToast(message) {
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `${icon('check')}<span>${escapeHTML(message)}</span>`;
+  document.getElementById('toastRoot').appendChild(toast);
+  window.setTimeout(() => toast.remove(), 3300);
+}
+
+function downloadText(filename, contentText) {
+  const blob = new Blob([contentText], { type: 'text/plain;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(link.href);
+}
+
+function downloadCSV(filename, rows) {
+  const csv = rows.map(row => row.map(value => `"${String(value ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  downloadText(filename, `\uFEFF${csv}`);
+  showToast('Your export is ready to download.');
+}
+
+function handleFormSubmit(form) {
+  const data = new FormData(form);
+  if (form.dataset.form === 'appointment') {
+    const patient = patientById(data.get('patientId'));
+    const appointment = {
+      id: `AP-${Date.now().toString().slice(-6)}`,
+      date: data.get('date'),
+      time: data.get('time'),
+      patientId: patient.id,
+      reason: data.get('reason').trim(),
+      provider: data.get('provider'),
+      status: 'Confirmed'
+    };
+    state.appointments.push(appointment);
+    saveState('appointments');
+    state.page = 'appointments';
+    state.appointmentFilter = appointment.date === todayString ? 'Today' : 'Upcoming';
+    closeModal();
+    renderPage();
+    showToast(`Appointment scheduled for ${patient.name}.`);
+  }
+  if (form.dataset.form === 'patient') {
+    const name = data.get('name').trim();
+    const patient = {
+      id: `PT-${(1049 + state.patients.length - seedPatients.length).toString()}`,
+      name,
+      initials: initials(name),
+      email: data.get('email').trim(),
+      phone: data.get('phone').trim(),
+      dob: data.get('dob'),
+      gender: data.get('gender'),
+      condition: data.get('condition').trim() || 'General care',
+      lastVisit: todayString,
+      status: 'Active'
+    };
+    state.patients.unshift(patient);
+    saveState('patients');
+    state.page = 'records';
+    state.query = '';
+    searchInput.value = '';
+    closeModal();
+    renderPage();
+    showToast(`${patient.name} was added to your patient directory.`);
+  }
+  if (form.dataset.form === 'document') {
+    const file = data.get('file');
+    const documentRecord = {
+      id: `DOC-${Date.now().toString().slice(-6)}`,
+      title: data.get('title').trim() || (file && file.name) || 'New document',
+      category: data.get('category'),
+      patientId: data.get('patientId'),
+      date: todayString,
+      size: file && file.size ? `${Math.max(1, Math.round(file.size / 1024))} KB` : '—',
+      kind: file && file.name.toLowerCase().endsWith('.pdf') ? 'PDF' : file && file.name.split('.').pop().toUpperCase() || 'DOC',
+      fileName: file && file.name ? file.name : ''
+    };
+    state.documents.unshift(documentRecord);
+    if (file && file.name) state.uploadedFiles.set(documentRecord.id, file);
+    saveState('documents');
+    state.page = 'documents';
+    closeModal();
+    renderPage();
+    showToast('Document details added to the library.');
+  }
+  if (form.dataset.form === 'invoice') {
+    const invoice = {
+      id: `INV-${Date.now().toString().slice(-6)}`,
+      patientId: data.get('patientId'),
+      amount: Number(data.get('amount')),
+      issued: todayString,
+      due: data.get('due'),
+      status: 'Awaiting',
+      service: data.get('service').trim()
+    };
+    state.payments.unshift(invoice);
+    saveState('payments');
+    state.page = 'payments';
+    closeModal();
+    renderPage();
+    showToast(`${invoice.id} was added to payments.`);
+  }
+}
+
+function markInvoicePaid(id) {
+  const invoice = state.payments.find(item => item.id === id);
+  if (!invoice) return;
+  invoice.status = 'Paid';
+  saveState('payments');
+  renderPage();
+  showToast(`${invoice.id} marked as paid.`);
+}
+
+document.addEventListener('click', event => {
+  const pageTarget = event.target.closest('[data-page]');
+  if (pageTarget && !pageTarget.dataset.action && pageLabels[pageTarget.dataset.page]) {
+    state.page = pageTarget.dataset.page;
+    state.query = '';
+    searchInput.value = '';
+    if (state.page === 'appointments') state.appointmentFilter = 'Today';
+    renderPage();
+    return;
+  }
+
+  const filterTarget = event.target.closest('[data-filter]');
+  if (filterTarget) {
+    if (state.page === 'appointments') state.appointmentFilter = filterTarget.dataset.filter;
+    if (state.page === 'documents') state.documentFilter = filterTarget.dataset.filter;
+    if (state.page === 'payments') state.paymentFilter = filterTarget.dataset.filter;
+    renderPage();
+    return;
+  }
+
+  const actionTarget = event.target.closest('[data-action]');
+  if (!actionTarget) return;
+  const { action, id } = actionTarget.dataset;
+
+  if (action === 'new-appointment') openAppointmentModal();
+  if (action === 'new-appointment-for-patient') {
+    const patientId = id;
+    openAppointmentModal();
+    const patientSelect = document.getElementById('appointmentPatient');
+    if (patientSelect) patientSelect.value = patientId;
+  }
+  if (action === 'add-patient') openPatientModal();
+  if (action === 'add-document') openDocumentModal();
+  if (action === 'close-modal' || (action === 'backdrop-close' && event.target === actionTarget)) closeModal();
+  if (action === 'patient-detail') openPatientDetail(id);
+  if (action === 'appointment-status') {
+    const appointment = state.appointments.find(item => item.id === id);
+    if (appointment) {
+      appointment.status = appointment.status === 'Confirmed' ? 'Checked in' : appointment.status === 'Checked in' ? 'Completed' : 'Confirmed';
+      saveState('appointments');
+      renderPage();
+      showToast(`${patientById(appointment.patientId).name}'s appointment updated.`);
+    }
+  }
+  if (action === 'mark-paid') markInvoicePaid(id);
+  if (action === 'download-invoice') {
+    const invoice = state.payments.find(item => item.id === id);
+    if (invoice) downloadCSV(`${invoice.id}.csv`, [['Invoice', 'Patient', 'Service', 'Amount', 'Status'], [invoice.id, patientById(invoice.patientId).name, invoice.service, invoice.amount.toFixed(2), invoice.status]]);
+  }
+  if (action === 'decide-download') {
+    const requests = readDownloadRequests();
+    const request = requests.find(item => item.id === id && item.status === 'Pending');
+    const decision = actionTarget.dataset.decision === 'Approved' ? 'Approved' : actionTarget.dataset.decision === 'Denied' ? 'Denied' : '';
+    if (request && decision) {
+      request.status = decision;
+      request.reviewedAt = new Date().toISOString();
+      request.reviewedBy = 'Dr. Aria Morgan';
+      if (saveDownloadRequests(requests)) {
+        renderPage();
+        showToast(`Download request ${request.status.toLowerCase()}.`);
+      }
+    }
+  }
+  if (action === 'download-document') {
+    const documentRecord = state.documents.find(item => item.id === id);
+    if (documentRecord) {
+      const uploadedFile = state.uploadedFiles.get(documentRecord.id);
+      if (uploadedFile) {
+        const url = URL.createObjectURL(uploadedFile);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = uploadedFile.name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Original file downloaded.');
+      } else {
+        const patient = patientById(documentRecord.patientId);
+        downloadText(`${documentRecord.title.replace(/[^a-z0-9-_]+/gi, '-')}.txt`, `${documentRecord.title}\nClinic: Posture Perfect Chiropractic\nPatient: ${patient.name} (${patient.id})\nCategory: ${documentRecord.category}\nDate added: ${formatDate(documentRecord.date, { month: 'long', day: 'numeric', year: 'numeric' })}\n\nDemo document record.`);
+        showToast('Document record downloaded.');
+      }
+    }
+  }
+  if (action === 'export-patients') downloadCSV('posture-perfect-patients.csv', [['Patient ID', 'Name', 'Email', 'Phone', 'Last visit', 'Health focus'], ...state.patients.map(patient => [patient.id, patient.name, patient.email, patient.phone, patient.lastVisit, patient.condition])]);
+  if (action === 'export-appointments') downloadCSV('posture-perfect-appointments.csv', [['Date', 'Time', 'Patient', 'Reason', 'Provider', 'Status'], ...state.appointments.map(item => [item.date, item.time, patientById(item.patientId).name, item.reason, item.provider, item.status])]);
+  if (action === 'export-documents') downloadCSV('posture-perfect-documents.csv', [['Document', 'Patient', 'Category', 'Date added', 'File size'], ...state.documents.map(item => [item.title, patientById(item.patientId).name, item.category, item.date, item.size])]);
+  if (action === 'export-payments') downloadCSV('posture-perfect-payments.csv', [['Invoice', 'Patient', 'Service', 'Amount', 'Due date', 'Status'], ...state.payments.map(item => [item.id, patientById(item.patientId).name, item.service, item.amount.toFixed(2), item.due, item.status])]);
+  if (action === 'create-invoice') openInvoiceModal();
+  if (action === 'calendar-view') showToast('Calendar view is coming soon. Your list schedule is ready to use.');
+  if (action === 'payment-settings' || action === 'settings') showToast('Billing settings are not connected in this demo.');
+  if (action === 'help') showToast('Posture Perfect Chiropractic support: (415) 555-0100');
+  if (action === 'notifications') showToast('You’re all caught up on notifications.');
+  if (action === 'activity') showToast('You’re viewing the latest clinic activity.');
+  if (action === 'filter-info') showToast('Use the search field or patient filter to narrow this list.');
+  if (action === 'next-page') showToast('You are viewing all available demo records.');
+  if (action === 'open-search-result') {
+    state.page = actionTarget.dataset.page;
+    state.query = '';
+    searchInput.value = '';
+    renderPage();
+    if (actionTarget.dataset.type === 'patient') openPatientDetail(id);
+    if (actionTarget.dataset.type === 'appointment') {
+      state.appointmentFilter = 'Upcoming';
+      renderPage();
+      showToast('Showing appointments that match your search.');
+    }
+    if (actionTarget.dataset.type === 'document') {
+      state.documentFilter = 'All files';
+      renderPage();
+      showToast('Showing documents that match your search.');
+    }
+  }
+});
+
+document.addEventListener('submit', event => {
+  const form = event.target.closest('[data-form]');
+  if (!form) return;
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  handleFormSubmit(form);
+});
+
+document.addEventListener('change', event => {
+  if (event.target.matches('.task-check')) {
+    const index = Number(event.target.dataset.task);
+    if (event.target.checked && !state.completedTasks.includes(index)) state.completedTasks.push(index);
+    if (!event.target.checked) state.completedTasks = state.completedTasks.filter(task => task !== index);
+    const openCount = document.querySelector('.tasks-open-count');
+    if (openCount) openCount.textContent = `${3 - state.completedTasks.length} open`;
+  }
+  if (event.target.matches('[data-select-filter="records"]')) {
+    const select = event.target;
+    const rows = content.querySelectorAll('.data-table tbody tr');
+    rows.forEach(row => {
+      const lastVisitCell = row.cells[3];
+      const value = lastVisitCell ? lastVisitCell.textContent : '';
+      const isRecent = state.patients.some(patient => formatDate(patient.lastVisit) === value && patient.lastVisit >= dateOffset(-30));
+      row.hidden = select.value === 'recent' && !isRecent;
+    });
+  }
+  if (event.target.matches('[data-select-filter="provider"]')) {
+    const provider = event.target.value;
+    content.querySelectorAll('.data-table tbody tr').forEach(row => {
+      row.hidden = provider !== 'all' && row.cells[3]?.textContent.trim() !== provider;
+    });
+  }
+  if (event.target.matches('[data-select-filter="document-sort"]')) {
+    state.documents.reverse();
+    saveState('documents');
+    renderPage();
+  }
+  if (event.target.matches('[data-select-filter="payment-period"]')) {
+    if (event.target.value === 'all') showToast('All available invoice history is shown.');
+  }
+});
+
+searchInput.addEventListener('input', event => {
+  state.query = event.target.value;
+  renderPage();
+});
+
+window.addEventListener('storage', event => {
+  if (event.key === downloadRequestsKey) renderPage();
+});
+
+document.addEventListener('keydown', event => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    searchInput.focus();
+  }
+  if (event.key === 'Escape' && modalRoot.innerHTML) closeModal();
+});
+
+renderPage();

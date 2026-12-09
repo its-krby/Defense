@@ -1,0 +1,372 @@
+const iconPaths = {
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  records: '<path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
+  credit: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.5 1.5c-1.1 1.1-2.1 1.4-2.1 3M12 17.5h.01"/>',
+  search: '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  close: '<path d="m18 6-12 12M6 6l12 12"/>',
+  heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>',
+  person: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
+};
+const pageLabels = { dashboard: 'Dashboard', records: 'Medical records', appointments: 'Appointments', documents: 'Documents', payments: 'Payments' };
+const dateISO = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const today = new Date();
+const addDays = (days) => {
+  const date = new Date(today);
+  date.setDate(date.getDate() + days);
+  return dateISO(date);
+};
+const todayISO = dateISO(today);
+const downloadRequestsKey = 'posture-perfect-download-requests';
+const initialAppointments = [
+  { id: 'AP-2081', date: addDays(2), time: '09:30', provider: 'Dr. Aria Morgan', type: 'Annual wellness visit', status: 'Confirmed', location: 'Main clinic, Room 2' },
+  { id: 'AP-2082', date: addDays(-28), time: '10:00', provider: 'Dr. James Lee', type: 'Follow-up consultation', status: 'Completed', location: 'Main clinic, Room 1' }
+];
+const initialInvoices = [
+  { id: 'INV-4381', date: addDays(-2), description: 'Annual wellness visit', amount: 180, status: 'Paid' },
+  { id: 'INV-4380', date: addDays(-4), description: 'Follow-up consultation', amount: 95, status: 'Awaiting' },
+  { id: 'INV-4379', date: addDays(-7), description: 'Allergy consultation', amount: 125, status: 'Awaiting' }
+];
+const records = [
+  { title: 'Annual wellness summary', category: 'Visit summary', date: addDays(-1), provider: 'Dr. Aria Morgan', size: '248 KB', content: 'Posture Perfect Chiropractic - Annual wellness summary\\nPatient: Olivia Bennett\\nProvider: Dr. Aria Morgan\\nFollow-up: Continue routine wellness care.' },
+  { title: 'Blood work results', category: 'Lab result', date: addDays(-24), provider: 'Dr. James Lee', size: '182 KB', content: 'Posture Perfect Chiropractic - Blood work results\\nPatient: Olivia Bennett\\nStatus: Reviewed by your care team.' },
+  { title: 'Prescription - Cetirizine', category: 'Prescription', date: addDays(-37), provider: 'Dr. Aria Morgan', size: '96 KB', content: 'Posture Perfect Chiropractic - Prescription record\\nPatient: Olivia Bennett\\nMedication: Cetirizine\\nPlease follow the instructions from your care provider.' },
+  { title: 'Consultation notes', category: 'Clinical note', date: addDays(-58), provider: 'Dr. James Lee', size: '34 KB', content: 'Posture Perfect Chiropractic - Consultation notes\\nPatient: Olivia Bennett\\nThis is a demo patient portal document.' }
+];
+const saved = (key, fallback) => {
+  try {
+    const value = JSON.parse(localStorage.getItem(`carewell-patient-${key}`));
+    return Array.isArray(value) ? value : fallback;
+  } catch (error) {
+    console.error(`Could not load patient ${key} data.`, error);
+    return fallback;
+  }
+};
+const state = {
+  page: 'dashboard',
+  query: '',
+  appointments: saved('appointments', initialAppointments),
+  invoices: saved('invoices', initialInvoices)
+};
+const content = document.getElementById('mainContent');
+const modalRoot = document.getElementById('modalRoot');
+const searchInput = document.getElementById('portalSearch');
+
+function icon(name, className = '') {
+  return `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true">${iconPaths[name] || ''}</svg>`;
+}
+document.querySelectorAll('[data-icon]').forEach(element => { element.innerHTML = icon(element.dataset.icon); });
+function escapeHTML(value = '') {
+  return String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+}
+function save(key) {
+  try {
+    localStorage.setItem(`carewell-patient-${key}`, JSON.stringify(state[key]));
+  } catch (error) {
+    console.error(`Could not save patient ${key} data.`, error);
+    showToast('Your changes could not be saved in this browser.');
+  }
+}
+function readDownloadRequests() {
+  try {
+    const savedRequests = JSON.parse(localStorage.getItem(downloadRequestsKey) || '[]');
+    return Array.isArray(savedRequests) ? savedRequests : [];
+  } catch (error) {
+    console.error('Could not load document download approvals.', error);
+    return [];
+  }
+}
+function latestDownloadRequest(title) {
+  return readDownloadRequests()
+    .filter(request => request.patientId === 'PT-1048' && request.documentTitle === title)
+    .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))[0];
+}
+function formatDate(value, options = { month: 'short', day: 'numeric', year: 'numeric' }) {
+  if (!value) return '—';
+  return new Intl.DateTimeFormat('en-US', options).format(new Date(`${value}T12:00:00`));
+}
+function formatTime(value) {
+  const [hour, minute] = value.split(':').map(Number);
+  return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(new Date(2000, 0, 1, hour, minute));
+}
+function badge(status) {
+  const style = status === 'Paid' || status === 'Confirmed' || status === 'Completed' ? '' : status === 'Overdue' ? 'danger' : 'warning';
+  return `<span class="badge ${style}">${escapeHTML(status)}</span>`;
+}
+function heading(title, subtitle, action = '') {
+  return `<div class="page-heading"><div><p class="eyebrow">Your care, all in one place</p><h1>${title}</h1><p class="page-subtitle">${subtitle}</p></div>${action ? `<div class="heading-actions">${action}</div>` : ''}</div>`;
+}
+function panelHeader(title, detail = '', action = '') {
+  return `<div class="panel-header"><div><h2 class="panel-title">${title}</h2>${detail ? `<p class="panel-description">${detail}</p>` : ''}</div>${action}</div>`;
+}
+function documentDownloadAction(record) {
+  const request = latestDownloadRequest(record.title);
+  if (request && request.status === 'Pending') {
+    return `<button class="button button-secondary button-small" type="button" disabled aria-label="${escapeHTML(record.title)} download pending staff approval">Pending approval</button>`;
+  }
+  if (request && request.status === 'Approved') {
+    return `<button class="button button-primary button-small" type="button" data-action="download-document" data-title="${escapeHTML(record.title)}">${icon('download')}Download</button>`;
+  }
+  return `<button class="button button-secondary button-small" type="button" data-action="request-download" data-title="${escapeHTML(record.title)}">${icon('download')}Request download</button>`;
+}
+function patientAppointmentRequestButton(label = 'Request appointment') {
+  return `<button class="button button-primary" type="button" data-action="request-appointment">${icon('plus')}${label}</button>`;
+}
+function getUpcoming() {
+  return state.appointments.filter(appointment => appointment.date >= todayISO && appointment.status !== 'Cancelled' && appointment.status !== 'Completed').sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
+}
+function renderDashboard() {
+  const upcoming = getUpcoming()[0];
+  const pendingTotal = state.invoices.filter(invoice => invoice.status !== 'Paid').reduce((sum, invoice) => sum + Number(invoice.amount), 0);
+  return `${heading('Good morning, Olivia', 'Here is a clear view of your health and upcoming care.', patientAppointmentRequestButton('Request an appointment'))}
+    <div class="grid dashboard-grid">
+      <div>
+        <section class="welcome-banner"><div class="welcome-copy"><p class="eyebrow">POSTURE PERFECT CHIROPRACTIC</p><h2>Your health, in good hands.</h2><p>View your records, keep track of upcoming visits, and stay connected with your care team.</p></div><div class="welcome-art" aria-hidden="true">${icon('heart')}</div></section>
+        <div class="grid stats-grid">
+          <div class="stat-card"><span class="stat-icon">${icon('calendar')}</span><div class="stat-copy"><small>Upcoming appointments</small><strong>${getUpcoming().length}</strong></div></div>
+          <div class="stat-card"><span class="stat-icon blue">${icon('records')}</span><div class="stat-copy"><small>Health documents</small><strong>${records.length}</strong></div></div>
+          <div class="stat-card"><span class="stat-icon gold">${icon('credit')}</span><div class="stat-copy"><small>Balance due</small><strong>$${pendingTotal.toFixed(2)}</strong></div></div>
+        </div>
+        <section class="panel">${panelHeader('Your next appointment', 'Your upcoming visit details')}
+          ${upcoming ? `<div class="appointment-card"><div class="appointment-card-top"><span class="appointment-date">${formatDate(upcoming.date, { weekday: 'long', month: 'long', day: 'numeric' })} · ${formatTime(upcoming.time)}</span>${badge(upcoming.status)}</div><h3>${escapeHTML(upcoming.type)}</h3><p>with ${escapeHTML(upcoming.provider)}</p><div class="appointment-meta"><span>${icon('person')}${escapeHTML(upcoming.location)}</span><span>${icon('clock')}Please arrive 10 minutes early</span></div></div>` : '<div class="empty-state">You do not have an upcoming appointment.</div>'}
+        </section>
+        <section class="panel">${panelHeader('Quick actions', 'Common tasks, right at your fingertips')}
+          <div class="quick-actions">
+            <button class="quick-action" type="button" data-action="request-appointment"><span class="stat-icon">${icon('calendar')}</span><span><strong>Book a visit</strong><small>Request an appointment</small></span></button>
+            <button class="quick-action" type="button" data-page="records"><span class="stat-icon blue">${icon('records')}</span><span><strong>View records</strong><small>See your health history</small></span></button>
+            <button class="quick-action" type="button" data-page="payments"><span class="stat-icon gold">${icon('credit')}</span><span><strong>Pay a bill</strong><small>Manage your balance</small></span></button>
+          </div>
+        </section>
+      </div>
+      <div>
+        <section class="panel">${panelHeader('Recent health records', 'Latest documents from your care team', '<button class="text-link" type="button" data-page="documents">See all ' + icon('arrow') + '</button>')}
+          <div class="record-list">${records.slice(0, 3).map(record => `<div class="record-item"><span class="record-icon">${icon('file')}</span><span class="record-copy"><strong>${escapeHTML(record.title)}</strong><small>${formatDate(record.date)} · ${escapeHTML(record.category)}</small></span>${documentDownloadAction(record)}</div>`).join('')}</div>
+        </section>
+        <section class="panel">${panelHeader('Recent visits', 'Your care journey')}
+          <div class="visit-list"><div class="visit-item"><span class="visit-dot"></span><div class="visit-copy"><strong>Annual wellness visit</strong><small>${formatDate(addDays(-1))} · Dr. Aria Morgan</small></div></div><div class="visit-item"><span class="visit-dot"></span><div class="visit-copy"><strong>Follow-up consultation</strong><small>${formatDate(addDays(-28))} · Dr. James Lee</small></div></div><div class="visit-item"><span class="visit-dot"></span><div class="visit-copy"><strong>Allergy consultation</strong><small>${formatDate(addDays(-65))} · Dr. Aria Morgan</small></div></div></div>
+        </section>
+        <div class="help-note">Questions about your care? Contact the clinic at <strong>(415) 555-0100</strong>. For emergencies, call your local emergency number.</div>
+      </div>
+    </div>`;
+}
+function renderRecords() {
+  const matches = records.filter(record => matchesQuery(record.title, record.category, record.provider));
+  return `${heading('Medical records', 'Your health information and care history, in one secure place.')}
+    <div class="grid record-cards">
+      <article class="info-card"><p class="info-label">Chiropractic provider</p><h3>Dr. Aria Morgan</h3><p>Posture Perfect Chiropractic</p></article>
+      <article class="info-card"><p class="info-label">Known allergies</p><h3>Seasonal pollen</h3><p>No medication allergies on file</p></article>
+      <article class="info-card"><p class="info-label">Current medications</p><h3>Cetirizine</h3><p>As directed by your provider</p></article>
+    </div>
+    <section class="panel">${panelHeader('Visit history', 'A summary of your recent care')}
+      <div class="table-wrap"><table><thead><tr><th>Visit</th><th>Date</th><th>Provider</th><th>Type</th></tr></thead><tbody>
+      ${[['Annual wellness visit', addDays(-1), 'Dr. Aria Morgan', 'Wellness'], ['Follow-up consultation', addDays(-28), 'Dr. James Lee', 'Follow-up'], ['Allergy consultation', addDays(-65), 'Dr. Aria Morgan', 'Consultation']].map(row => `<tr><td><strong>${row[0]}</strong></td><td>${formatDate(row[1])}</td><td>${row[2]}</td><td>${row[3]}</td></tr>`).join('')}
+      </tbody></table></div>
+    </section>
+    <section class="panel">${panelHeader('Your documents', `${matches.length} health records available`, '<button class="text-link" type="button" data-page="documents">Open documents ' + icon('arrow') + '</button>')}
+      <div class="record-list">${matches.map(record => `<div class="record-item"><span class="record-icon">${icon('file')}</span><span class="record-copy"><strong>${escapeHTML(record.title)}</strong><small>${escapeHTML(record.category)} · ${formatDate(record.date)} · ${escapeHTML(record.provider)}</small></span>${documentDownloadAction(record)}</div>`).join('') || '<div class="empty-state">No matching records were found.</div>'}</div>
+    </section>`;
+}
+function renderAppointments() {
+  const appointments = state.appointments.filter(appointment => matchesQuery(appointment.type, appointment.provider, appointment.status));
+  return `${heading('Appointments', 'Review upcoming visits or send a request to your care team.', patientAppointmentRequestButton())}
+    <section class="panel">${panelHeader('Upcoming and past visits', `${appointments.length} appointments on your account`)}
+      <div class="table-wrap"><table><thead><tr><th>Date & time</th><th>Appointment</th><th>Provider</th><th>Location</th><th>Status</th></tr></thead><tbody>
+      ${appointments.map(appointment => `<tr><td><strong>${formatDate(appointment.date)} · ${formatTime(appointment.time)}</strong></td><td>${escapeHTML(appointment.type)}</td><td>${escapeHTML(appointment.provider)}</td><td>${escapeHTML(appointment.location)}</td><td>${badge(appointment.status)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty-state">No matching appointments.</td></tr>'}
+      </tbody></table></div>
+    </section>
+    <div class="help-note">Appointment requests are not confirmed until the clinic contacts you. For changes to a confirmed visit, please call (415) 555-0100.</div>`;
+}
+function renderDocuments() {
+  const matches = records.filter(record => matchesQuery(record.title, record.category, record.provider));
+  return `${heading('Documents', 'Download summaries, test results, and other documents from your care team.')}
+    <section class="panel">${panelHeader('My documents', `${matches.length} files in your health record`)}
+      <p class="panel-description">Request each download below. Staff approval is required before the file becomes available.</p>
+      <div class="table-wrap"><table><thead><tr><th>Document</th><th>Category</th><th>Date added</th><th>Provider</th><th>File size</th><th></th></tr></thead><tbody>
+      ${matches.map(record => `<tr><td><div class="person-cell"><span class="record-icon">${icon('file')}</span><strong>${escapeHTML(record.title)}</strong></div></td><td>${escapeHTML(record.category)}</td><td>${formatDate(record.date)}</td><td>${escapeHTML(record.provider)}</td><td>${record.size}</td><td>${documentDownloadAction(record)}</td></tr>`).join('') || '<tr><td colspan="6" class="empty-state">No matching documents.</td></tr>'}
+      </tbody></table></div>
+    </section>
+    <div class="help-note">Your records are demo data for this interface. Ask your clinic for official copies of your medical information.</div>`;
+}
+function renderPayments() {
+  const invoices = state.invoices.filter(invoice => matchesQuery(invoice.id, invoice.description, invoice.status));
+  const due = state.invoices.filter(invoice => invoice.status !== 'Paid').reduce((sum, invoice) => sum + Number(invoice.amount), 0);
+  return `${heading('Payments', 'Review your invoices and manage your account balance.')}
+    <section class="balance-card"><div><small>Current balance</small><strong>$${due.toFixed(2)}</strong><p>Outstanding balance across ${state.invoices.filter(invoice => invoice.status !== 'Paid').length} invoice(s)</p></div><button class="button button-primary" type="button" data-action="pay-all" ${due === 0 ? 'disabled' : ''}>Pay balance</button></section>
+    <section class="panel">${panelHeader('Payment history', `${invoices.length} invoices`)}
+      <div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Date</th><th>Description</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>
+      ${invoices.map(invoice => `<tr><td><strong>${escapeHTML(invoice.id)}</strong></td><td>${formatDate(invoice.date)}</td><td>${escapeHTML(invoice.description)}</td><td><strong>$${Number(invoice.amount).toFixed(2)}</strong></td><td>${badge(invoice.status)}</td><td>${invoice.status === 'Paid' ? '<span class="text-link">Receipt ready</span>' : `<button class="button button-primary button-small" type="button" data-action="pay-invoice" data-id="${escapeHTML(invoice.id)}">Pay now</button>`}</td></tr>`).join('') || '<tr><td colspan="6" class="empty-state">No matching invoices.</td></tr>'}
+      </tbody></table></div>
+    </section><div class="help-note">Demo only: payment actions update the sample invoice status in this browser. No payment is collected.</div>`;
+}
+function matchesQuery(...values) {
+  if (!state.query) return true;
+  const query = state.query.toLocaleLowerCase();
+  return values.some(value => String(value).toLocaleLowerCase().includes(query));
+}
+function renderPage() {
+  const renderers = { dashboard: renderDashboard, records: renderRecords, appointments: renderAppointments, documents: renderDocuments, payments: renderPayments };
+  content.innerHTML = (renderers[state.page] || renderDashboard)();
+  document.getElementById('breadcrumbCurrent').textContent = pageLabels[state.page];
+  document.querySelectorAll('.main-nav [data-page]').forEach(item => item.classList.toggle('is-active', item.dataset.page === state.page));
+  const outstanding = state.invoices.filter(invoice => invoice.status !== 'Paid').length;
+  document.getElementById('balanceCount').textContent = outstanding ? String(outstanding) : '';
+}
+function showToast(message) {
+  const region = document.getElementById('toastRoot');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = message;
+  region.append(toast);
+  window.setTimeout(() => toast.remove(), 3200);
+}
+function openModal(title, subtitle, body) {
+  modalRoot.innerHTML = `<div class="modal-backdrop" data-action="close-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-header"><div><h2 id="modalTitle">${title}</h2><p>${subtitle}</p></div><button class="close-button" type="button" aria-label="Close dialog" data-action="close-modal">${icon('close')}</button></div>${body}</section></div>`;
+  modalRoot.querySelector('input, select, textarea')?.focus();
+}
+function closeModal() { modalRoot.innerHTML = ''; }
+function openAppointmentRequest() {
+  openModal('Request an appointment', 'Tell us what works for you. The clinic will confirm your visit.', `<form id="appointmentRequestForm">
+    <div class="form-grid">
+      <div class="form-field"><label for="requestType">Visit type</label><select id="requestType" name="type" required><option value="">Select a visit type</option><option>Annual wellness visit</option><option>Follow-up consultation</option><option>Chiropractic consultation</option><option>Other</option></select></div>
+      <div class="form-field"><label for="requestProvider">Preferred provider</label><select id="requestProvider" name="provider" required><option>Any available provider</option><option>Dr. Aria Morgan</option><option>Dr. James Lee</option></select></div>
+      <div class="form-field"><label for="requestDate">Preferred date</label><input id="requestDate" name="date" type="date" min="${todayISO}" required></div>
+      <div class="form-field"><label for="requestTime">Preferred time</label><select id="requestTime" name="time" required><option value="09:00">Morning (9:00 AM)</option><option value="11:00">Late morning (11:00 AM)</option><option value="13:00">Afternoon (1:00 PM)</option><option value="15:00">Late afternoon (3:00 PM)</option></select></div>
+      <div class="form-field full"><label for="requestNotes">Anything else we should know? <span>(optional)</span></label><textarea id="requestNotes" name="notes" maxlength="400" placeholder="Share a short note for your care team"></textarea></div>
+    </div>
+    <div class="form-actions"><button class="button button-secondary" type="button" data-action="close-modal">Cancel</button><button class="button button-primary" type="submit">Send request ${icon('arrow')}</button></div>
+  </form>`);
+}
+function downloadDocument(title) {
+  const record = records.find(item => item.title === title);
+  if (!record) {
+    showToast('That document could not be found.');
+    return;
+  }
+  const request = latestDownloadRequest(record.title);
+  if (!request || request.status !== 'Approved') {
+    showToast('Staff approval is required before this document can be downloaded.');
+    return;
+  }
+  const blob = new Blob([record.content.replaceAll('\\n', '\n')], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${record.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.txt`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Your document download has started.');
+}
+function requestDocumentDownload(title) {
+  const record = records.find(item => item.title === title);
+  if (!record) {
+    showToast('That document could not be found.');
+    return;
+  }
+  const requests = readDownloadRequests();
+  const currentRequest = requests
+    .filter(request => request.patientId === 'PT-1048' && request.documentTitle === record.title)
+    .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))[0];
+  if (currentRequest && currentRequest.status === 'Pending') {
+    showToast('Your request is already waiting for staff approval.');
+    return;
+  }
+  const request = {
+    id: `DL-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    patientId: 'PT-1048',
+    patientName: 'Olivia Bennett',
+    documentTitle: record.title,
+    category: record.category,
+    requestedAt: new Date().toISOString(),
+    status: 'Pending'
+  };
+  try {
+    localStorage.setItem(downloadRequestsKey, JSON.stringify([...requests, request]));
+  } catch (error) {
+    console.error('Could not submit document download approval request.', error);
+    showToast('Your download request could not be submitted. Please try again.');
+    return;
+  }
+  renderPage();
+  showToast('Download request sent to Posture Perfect Chiropractic staff for approval.');
+}
+function markInvoicePaid(id) {
+  const invoice = state.invoices.find(item => item.id === id);
+  if (!invoice || invoice.status === 'Paid') return;
+  invoice.status = 'Paid';
+  save('invoices');
+  renderPage();
+  showToast(`${invoice.id} marked paid in this demo.`);
+}
+
+document.addEventListener('click', event => {
+  const target = event.target instanceof Element ? event.target : null;
+  if (!target) return;
+  const pageTarget = target.closest('[data-page]');
+  if (pageTarget) {
+    event.preventDefault();
+    state.page = pageTarget.dataset.page;
+    if (searchInput) searchInput.value = '';
+    state.query = '';
+    renderPage();
+    return;
+  }
+  const actionTarget = target.closest('[data-action]');
+  if (!actionTarget) return;
+  const action = actionTarget.dataset.action;
+  if (action === 'request-appointment') openAppointmentRequest();
+  if (action === 'close-modal') closeModal();
+  if (action === 'close-backdrop' && target === actionTarget) closeModal();
+  if (action === 'request-download') requestDocumentDownload(actionTarget.dataset.title);
+  if (action === 'download-document') downloadDocument(actionTarget.dataset.title);
+  if (action === 'pay-invoice') markInvoicePaid(actionTarget.dataset.id);
+  if (action === 'pay-all') {
+    state.invoices.filter(invoice => invoice.status !== 'Paid').forEach(invoice => { invoice.status = 'Paid'; });
+    save('invoices');
+    renderPage();
+    showToast('Sample invoices marked paid in this demo. No payment was collected.');
+  }
+  if (action === 'notifications') showToast('You are all caught up.');
+  if (action === 'help') showToast('Posture Perfect Chiropractic: call (415) 555-0100 for assistance.');
+});
+document.addEventListener('submit', event => {
+  if (event.target.id !== 'appointmentRequestForm') return;
+  event.preventDefault();
+  const formData = new FormData(event.target);
+  const requested = {
+    id: `REQ-${Date.now()}`,
+    date: String(formData.get('date')),
+    time: String(formData.get('time')),
+    provider: String(formData.get('provider')),
+    type: String(formData.get('type')),
+    status: 'Pending confirmation',
+    location: 'Clinic to confirm'
+  };
+  state.appointments.push(requested);
+  save('appointments');
+  closeModal();
+  state.page = 'appointments';
+  renderPage();
+  showToast('Appointment request sent. The clinic will confirm your visit.');
+});
+searchInput.addEventListener('input', () => {
+  state.query = searchInput.value.trim();
+  renderPage();
+});
+window.addEventListener('storage', event => {
+  if (event.key === downloadRequestsKey) renderPage();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && modalRoot.innerHTML) closeModal();
+});
+
+renderPage();

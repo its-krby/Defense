@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7faf8" />
+    <meta name="description" content="Sign in to the Posture Perfect Chiropractic demo portal." />
+    <title>Sign in | Posture Perfect Chiropractic</title>
+    <script src="../shared/auth.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../staff/stfdesign.css" />
+    <link rel="stylesheet" href="login.css" />
+    <script src="js/login.js" defer></script>
+  </head>
+  <body class="login-page">
+    <header class="login-topbar"><span id="loginPageLabel">Staff login</span></header>
+    <main class="login-layout">
+      <section class="login-frame" aria-label="Posture Perfect Chiropractic portal sign in">
+        <aside class="login-art">
+          <svg class="clinic-illustration" viewBox="0 0 600 760" role="img" aria-label="Illustration of a clinician helping a patient in a calm clinic">
+            <defs>
+              <linearGradient id="room" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a7c5b2"/><stop offset="1" stop-color="#446f5c"/></linearGradient>
+              <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d6e1d8"/><stop offset="1" stop-color="#91aa99"/></linearGradient>
+            </defs>
+            <rect width="600" height="760" fill="url(#room)"/>
+            <path d="M0 0h350v475H0z" fill="#d8e6dc"/>
+            <path d="M25 28h292v420H25z" fill="#b7d0bf"/>
+            <path d="M45 48h252v380H45z" fill="#c8ddd0"/>
+            <path d="M164 48v380M45 220h252" stroke="#eff5ef" stroke-width="12" opacity=".8"/>
+            <path d="M0 474h600v286H0z" fill="url(#floor)"/>
+            <path d="M0 530h600M0 650h600M95 474 32 760M250 474l-8 286M427 474l48 286" stroke="#708d7c" stroke-width="3" opacity=".27"/>
+            <rect x="407" y="180" width="142" height="294" rx="5" fill="#edf1e8"/>
+            <rect x="425" y="198" width="107" height="98" rx="3" fill="#aac5b2"/>
+            <path d="M425 316h107M425 330h107" stroke="#c3d2c6" stroke-width="7"/>
+            <rect x="434" y="363" width="90" height="111" rx="3" fill="#d7e0d7"/>
+            <path d="M451 444h57" stroke="#9caf9f" stroke-width="5"/>
+            <ellipse cx="313" cy="634" rx="179" ry="29" fill="#496b59" opacity=".2"/>
+            <rect x="101" y="526" width="383" height="30" rx="12" fill="#547b66"/>
+            <path d="M129 553h25v105h-25zM434 553h25v105h-25z" fill="#486c58"/>
+            <path d="M147 520c7-91 73-126 150-126 83 0 141 40 151 126H147z" fill="#e8ebe1"/>
+            <path d="M193 449c36-41 78-57 116-57 39 0 77 16 108 55l-43 72H201z" fill="#759984"/>
+            <path d="M255 356c-15 24-17 59 2 82 15 18 47 20 65 4 19-17 23-55 8-80-15-25-59-30-75-6z" fill="#b97655"/>
+            <path d="M249 368c-2-38 25-65 62-63 31 1 47 25 40 50-17-14-36-20-58-18-12 14-26 23-44 31z" fill="#394d45"/>
+            <path d="M293 428c-33 21-65 43-88 75l-28 50 37 18 42-47 70-43z" fill="#d4a07e"/>
+            <path d="M298 436c22 24 45 49 64 77l-31 26-60-50-25-37z" fill="#bd8060"/>
+            <path d="M221 482c-17 14-35 30-52 48l-18 45 20 10 28-40 42-35z" fill="#b97655"/>
+            <path d="M349 447c-22 30-42 55-64 78l-37-10 48-92z" fill="#f1f0e6"/>
+            <path d="M364 430c-22 9-43 19-57 34l-36 37 28 24 48-33 44-25z" fill="#316b56"/>
+            <path d="M367 425c22-9 37-28 39-52 2-23-13-42-35-42-22 0-40 20-39 46 1 24 13 43 35 48z" fill="#cc9270"/>
+            <path d="M332 355c3-42 29-63 61-51 23 9 31 31 23 52-18-14-39-18-61-13l-23 12z" fill="#3e5147"/>
+            <path d="M385 426c20 6 37 20 52 38l-16 21-42-19-27-23z" fill="#cc9270"/>
+            <path d="M380 445c16 11 34 21 53 30l-8 15-57-18-29-21z" fill="#d4a07e"/>
+            <path d="M352 469c-17 5-34 5-50 0" stroke="#f3e3d7" stroke-width="10" stroke-linecap="round"/>
+            <path d="M370 466c-17 6-29 13-39 23" stroke="#e4b394" stroke-width="11" stroke-linecap="round"/>
+            <path d="M160 580h28M411 580h28" stroke="#d8e4d9" stroke-width="7" stroke-linecap="round"/>
+            <path d="M0 0h600v760H0z" fill="#173e33" opacity=".12"/>
+          </svg>
+          <div class="login-art-shade"></div>
+          <div class="login-art-copy">
+            <p class="login-art-eyebrow">POSTURE PERFECT CHIROPRACTIC</p>
+            <h2>A healthier practice.<br />A better patient journey.</h2>
+            <p>Your care, your team, and your clinic tools — all in one place.</p>
+          </div>
+        </aside>
+
+        <div class="login-panel">
+          <a class="login-brand" href="login.html" aria-label="Posture Perfect Chiropractic sign in">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" /></svg></span>
+            <span class="brand-name">Posture Perfect<span>.</span></span>
+          </a>
+          <div class="login-form-wrap">
+            <p class="eyebrow">WELCOME BACK</p>
+            <h1 id="loginTitle">Sign in to your account</h1>
+            <p class="login-intro">Continue with Google using the account assigned to your clinic portal.</p>
+
+            <div class="portal-choice" role="group" aria-label="Choose a portal">
+              <button class="portal-choice-button is-selected" type="button" data-role="staff" aria-pressed="true">Staff portal</button>
+              <button class="portal-choice-button" type="button" data-role="admin" aria-pressed="false">Admin portal</button>
+              <button class="portal-choice-button" type="button" data-role="patient" aria-pressed="false">Patient portal</button>
+            </div>
+
+            <form id="loginForm" class="login-form">
+              <div class="terms-acceptance">
+                <label class="terms-checkbox" for="termsAccepted">
+                  <input id="termsAccepted" name="termsAccepted" type="checkbox" required />
+                  <span>I agree to the Terms and Conditions and acknowledge the Privacy Notice.</span>
+                </label>
+                <button class="terms-link" type="button" id="openTerms">Read Terms and Privacy Notice</button>
+                <p id="termsStatus" class="terms-status"></p>
+              </div>
+              <p id="loginError" class="login-error" role="alert" hidden></p>
+              <button id="googleSignIn" class="button button-secondary login-google-submit" type="submit">Continue with Google</button>
+            </form>
+
+            <p class="login-help">Need help? Contact your clinic administrator.</p>
+            <p class="demo-notice">Your portal role is assigned by the clinic, not selected or granted by this sign-in page.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <dialog id="termsDialog" class="terms-dialog" aria-labelledby="termsTitle">
+      <div class="terms-dialog-header">
+        <div>
+          <p class="eyebrow">POSTURE PERFECT CHIROPRACTIC</p>
+          <h2 id="termsTitle">Terms and Privacy Notice</h2>
+        </div>
+        <button class="terms-close" type="button" id="closeTerms" aria-label="Close Terms and Privacy Notice">&times;</button>
+      </div>
+      <div class="terms-dialog-content">
+        <p class="terms-version">Version 2.0 | Effective November 8, 2026</p>
+        <p><strong>Important:</strong> This notice is a production-oriented draft. Bracketed items below must be completed with the clinic's actual details and processing practices before real patient or staff data is entered. Patient, appointment, and medical-record data is stored in the clinic's local SQLite database. Some demo-only staff profile, payment, document, and activity data is stored in this browser. This app is not production-ready.</p>
+        <h3>1. Who is responsible</h3>
+        <p><strong>Personal Information Controller:</strong> [Insert clinic's full legal name and address]. <strong>Data Protection Officer / privacy contact:</strong> [Insert name or office, email address, telephone number, and mailing address]. Contact this office for privacy questions or requests.</p>
+        <h3>2. Information and purposes</h3>
+        <p>The clinic may process identity and contact details, account and access information, appointment and billing details, and health or treatment records to provide and administer care, communicate with you, maintain clinical records, manage billing, protect the portal, and meet legal obligations. Health information is sensitive personal information under the Data Privacy Act of 2012 (Republic Act No. 10173).</p>
+        <p>Before production, the clinic must specify which information is collected for each purpose, whether it is required, the consequences of not providing it, and the applicable lawful basis. The basis may differ by purpose; consent is not assumed to be the basis for all processing. Processing sensitive personal information must meet a condition allowed by Section 13 of the Act.</p>
+        <h3>3. How information is used and shared</h3>
+        <p>Access is limited to authorized personnel who need information for their duties. Information may be disclosed to [identify actual service providers, laboratories, insurers, or other recipient categories] only for stated purposes and with applicable safeguards, or where required or permitted by law. Identify hosting locations and any cross-border transfers here: [complete before production]. Do not claim a recipient or safeguard that has not been verified.</p>
+        <h3>4. Retention and security</h3>
+        <p>Information is retained only as long as necessary for the stated purposes or as required by applicable law, then securely disposed of or anonymized. The clinic's actual retention periods and disposal process must be stated here: [insert schedule]. The clinic must maintain appropriate organizational, physical, and technical safeguards and procedures for handling security incidents. No online system can promise absolute security.</p>
+        <h3>5. Your rights</h3>
+        <p>Subject to the Data Privacy Act and its Implementing Rules and Regulations, you may request information about processing, access or correction, object to or seek blocking, erasure, or destruction where applicable, claim damages, lodge a complaint with the National Privacy Commission, and request data portability where applicable. You may withdraw consent when consent is the basis, without affecting prior lawful processing. Contact the privacy office above to make a request; identity verification and legal exceptions may apply.</p>
+        <h3>6. Portal terms</h3>
+        <p>Use only your own authorized account. Keep credentials confidential, sign out after use, and promptly report suspected unauthorized access. Do not attempt to access another person's records, bypass permissions, interfere with the service, or use the portal unlawfully. Staff must access records only for authorized work and follow clinic confidentiality and security procedures.</p>
+        <h3>7. What this checkbox means</h3>
+        <p>Checking this box means you agree to these portal-use terms and acknowledge the Privacy Notice linked on the sign-in page. It is not, by itself, consent to every processing activity or a waiver of your statutory rights. Where the clinic relies on consent, it must obtain valid, informed consent for the specific purpose separately when required.</p>
+        <h3>8. Applicable law and updates</h3>
+        <p>These terms are intended for a Philippine clinic portal and are to be interpreted consistently with applicable Philippine law, including Republic Act No. 10173 and its Implementing Rules and Regulations. If the terms or notice materially change, the clinic should provide the updated version and request a new acknowledgement where appropriate. This draft must be reviewed against the clinic's actual operations by Philippine privacy/legal counsel before production.</p>
+      </div>
+      <div class="terms-dialog-footer">
+        <p>Review the terms and notice. Check the box on the sign-in form to acknowledge this version.</p>
+        <button class="button button-primary" type="button" id="doneTerms">Done</button>
+      </div>
+    </dialog>
+  </body>
+</html>

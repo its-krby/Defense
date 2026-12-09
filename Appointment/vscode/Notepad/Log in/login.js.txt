@@ -1,0 +1,47 @@
+const loginForm = document.getElementById('loginForm');
+const loginEmail = document.getElementById('loginEmail');
+const loginPassword = document.getElementById('loginPassword');
+const loginError = document.getElementById('loginError');
+const roleButtons = [...document.querySelectorAll('[data-role]')];
+let selectedRole = new URLSearchParams(window.location.search).get('role') === 'patient' ? 'patient' : 'staff';
+
+function updateRoleSelection() {
+  document.getElementById('loginPageLabel').textContent = selectedRole === 'patient' ? 'Patient login' : 'Staff login';
+  document.getElementById('loginTitle').textContent = selectedRole === 'patient' ? 'Sign in to your account' : 'Welcome back';
+  roleButtons.forEach(button => {
+    const selected = button.dataset.role === selectedRole;
+    button.classList.toggle('is-selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+  loginEmail.value = selectedRole === 'patient' ? 'olivia.bennett@email.com' : 'admin@postureperfect.demo';
+  loginPassword.value = '';
+  loginError.hidden = true;
+  loginError.textContent = '';
+}
+
+roleButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    selectedRole = button.dataset.role;
+    updateRoleSelection();
+  });
+});
+
+loginForm.addEventListener('submit', event => {
+  event.preventDefault();
+  loginError.hidden = true;
+  try {
+    if (!window.ClinicAuth.signIn(selectedRole, loginEmail.value, loginPassword.value)) {
+      loginError.textContent = 'That email and password do not match the selected demo portal.';
+      loginError.hidden = false;
+      loginPassword.focus();
+      return;
+    }
+    const destination = selectedRole === 'patient' ? 'patient/index.html' : 'function.html';
+    window.location.replace(new URL(destination, window.location.href));
+  } catch (error) {
+    loginError.textContent = error.message;
+    loginError.hidden = false;
+  }
+});
+
+updateRoleSelection();

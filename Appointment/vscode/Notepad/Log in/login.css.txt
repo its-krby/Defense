@@ -1,0 +1,49 @@
+.login-page { background: #f3f7f4; }
+.login-topbar { height: 38px; padding: 0 22px; background: #25865d; color: white; font-size: 12px; font-weight: 600; line-height: 38px; }
+.login-layout { display: grid; place-items: center; min-height: calc(100vh - 38px); padding: 24px; }
+.login-frame { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); width: min(100%, 1080px); min-height: min(680px, calc(100vh - 86px)); overflow: hidden; border: 1px solid #e9eeeb; border-radius: 11px; background: white; box-shadow: 0 16px 48px rgba(31, 75, 53, .08); }
+.login-art { position: relative; min-height: 570px; overflow: hidden; background: #6c9079; }
+.clinic-illustration, .login-art-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.clinic-illustration { object-fit: cover; }
+.login-art-shade { background: linear-gradient(180deg, rgba(15,44,32,.03) 35%, rgba(15,44,32,.83) 100%); }
+.login-art-copy { position: absolute; right: 28px; bottom: 31px; left: 28px; color: white; }
+.login-art-eyebrow { margin-bottom: 11px; color: #c7e4d2; font-size: 9px; font-weight: 700; letter-spacing: 1.35px; }
+.login-art-copy h2 { margin: 0 0 10px; font-family: Manrope, "Segoe UI", sans-serif; font-size: clamp(22px, 2.6vw, 32px); font-weight: 600; letter-spacing: -.8px; line-height: 1.2; }
+.login-art-copy > p:last-child { max-width: 290px; margin: 0; color: rgba(255,255,255,.82); font-size: 11px; line-height: 1.6; }
+.login-panel { display: flex; flex-direction: column; padding: 32px clamp(28px, 5vw, 68px); }
+.login-brand { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; margin-bottom: auto; color: var(--green-950); text-decoration: none; }
+.login-brand .brand-name { font-size: 19px; }
+.login-form-wrap { width: min(100%, 360px); margin: auto; padding: 35px 0 45px; }
+.login-form-wrap h1 { margin-bottom: 5px; font-size: 27px; }
+.login-intro { margin-bottom: 22px; color: var(--muted); font-size: 12px; }
+.portal-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 20px; border-radius: 9px; background: #f3f7f4; }
+.portal-choice-button { min-height: 36px; border: 0; border-radius: 7px; background: transparent; color: #718078; font-size: 11px; font-weight: 600; cursor: pointer; }
+.portal-choice-button.is-selected { background: white; color: var(--green-800); box-shadow: 0 1px 4px rgba(31, 75, 53, .1); }
+.login-form { display: grid; gap: 14px; }
+.login-field { display: grid; gap: 7px; color: #647168; font-size: 11px; font-weight: 600; }
+.login-field input { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #e2eae5; border-radius: 7px; background: #fcfdfc; color: var(--ink); font-size: 12px; }
+.login-field input:focus { border-color: #9ac4ad; outline: 3px solid rgba(75,153,119,.12); }
+.login-submit { width: 100%; min-height: 42px; margin-top: 2px; font-size: 12px; }
+.login-error { margin: -3px 0 0; color: var(--red); font-size: 11px; }
+.demo-credentials { margin-top: 20px; color: var(--green-800); font-size: 11px; }
+.demo-credentials summary { cursor: pointer; font-weight: 600; }
+.login-help { margin: 15px 0 0; color: #9aa49e; font-size: 10px; text-align: center; }
+.credential-copy { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.credential-copy p { margin: 0; padding: 10px; border-radius: 7px; background: #f7faf8; color: #718078; font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; }
+.credential-copy strong { color: var(--ink-soft); }
+.demo-notice { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: #849189; font-size: 9px; line-height: 1.6; }
+@media (max-width: 480px) {
+  .login-topbar { height: 36px; padding: 0 15px; line-height: 36px; }
+  .login-layout { min-height: calc(100vh - 36px); padding: 12px; }
+  .login-frame { grid-template-columns: 1fr; min-height: 0; }
+  .login-art { min-height: 205px; }
+  .clinic-illustration { object-position: center 42%; }
+  .login-art-copy { right: 20px; bottom: 18px; left: 20px; }
+  .login-art-copy h2 { margin-bottom: 5px; font-size: 21px; }
+  .login-art-eyebrow { margin-bottom: 6px; }
+  .login-art-copy > p:last-child { display: none; }
+  .login-panel { min-height: 540px; padding: 24px 23px; }
+  .login-brand { margin-bottom: 18px; }
+  .login-form-wrap { padding: 12px 0; }
+  .credential-copy { grid-template-columns: 1fr; }
+}

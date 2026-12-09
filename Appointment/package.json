@@ -1,0 +1,20 @@
+{
+  "name": "posture-perfect-clinic-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local learning backend for the Posture Perfect clinic demo",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "connect-mongo": "^6.0.0",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "express-session": "^1.18.2",
+    "mongodb": "^7.10.0",
+    "nodemailer": "^10.6.4",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0"
+  }
+}

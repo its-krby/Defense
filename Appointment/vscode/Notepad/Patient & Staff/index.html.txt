@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f8f6" />
+    <meta name="description" content="View your health information and manage your care with Posture Perfect Chiropractic." />
+    <title>Posture Perfect Chiropractic | Patient Portal</title>
+    <script src="../auth.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Patient navigation">
+        <a class="brand" href="#" data-page="dashboard" aria-label="Posture Perfect Chiropractic patient portal home">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" /></svg></span>
+          <span class="brand-name">Posture Perfect<span>.</span></span>
+        </a>
+        <div class="portal-label">PATIENT PORTAL</div>
+        <nav class="main-nav">
+          <button class="nav-item is-active" data-page="dashboard" type="button"><span class="nav-icon" data-icon="grid"></span><span>Dashboard</span></button>
+          <button class="nav-item" data-page="records" type="button"><span class="nav-icon" data-icon="records"></span><span>Medical records</span></button>
+          <button class="nav-item" data-page="appointments" type="button"><span class="nav-icon" data-icon="calendar"></span><span>Appointments</span></button>
+          <button class="nav-item" data-page="documents" type="button"><span class="nav-icon" data-icon="file"></span><span>Documents</span></button>
+          <button class="nav-item" data-page="payments" type="button"><span class="nav-icon" data-icon="credit"></span><span>Payments</span><span class="nav-count" id="balanceCount"></span></button>
+        </nav>
+        <div class="sidebar-bottom">
+          <button class="nav-item" type="button" data-action="help"><span class="nav-icon" data-icon="help"></span><span>Help & support</span></button>
+          <a class="nav-item staff-link" href="../function.html"><span class="nav-icon" data-icon="arrow"></span><span>Staff portal</span></a>
+          <div class="sidebar-profile">
+            <div class="avatar">OB</div>
+            <div class="profile-copy"><strong>Olivia Bennett</strong><small>Patient</small></div>
+            <button class="signout-button" type="button" data-action="signout">Sign out</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div class="mobile-brand"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" /></svg></span><strong>Posture Perfect<span>.</span></strong></div>
+          <div class="breadcrumbs"><span>Patient portal</span><span class="crumb-slash">/</span><strong id="breadcrumbCurrent">Dashboard</strong></div>
+          <div class="topbar-tools">
+            <label class="search-box"><span class="search-icon" data-icon="search"></span><input id="portalSearch" type="search" placeholder="Search your records..." autocomplete="off" aria-label="Search your records" /></label>
+            <button class="icon-button notification-button" type="button" aria-label="Notifications" data-action="notifications"><span data-icon="bell"></span><i></i></button>
+            <button class="icon-button topbar-signout" type="button" aria-label="Sign out" data-action="signout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" /></svg></button>
+            <div class="avatar top-avatar" aria-label="Olivia Bennett">OB</div>
+          </div>
+        </header>
+        <main id="mainContent" class="content" tabindex="-1"></main>
+      </div>
+    </div>
+    <div id="modalRoot"></div>
+    <div id="toastRoot" class="toast-region" aria-live="polite"></div>
+    <script src="script.js"></script>
+  </body>
+</html>
